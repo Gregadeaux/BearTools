@@ -1,33 +1,33 @@
-# Fly.io configuration. See docs/deployment.md before changing anything.
+# fly.toml app configuration file generated for beartools on 2026-12-02T21:55:46Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
 
-# TODO(maintainer): choose a globally unique name and the region nearest your users.
-app = "beartools"
-primary_region = "ord"
+app = 'beartools'
+primary_region = 'iad'
 
 [build]
-
 [env]
-  DATABASE_URL = "file:/data/beartools.db"
+  DATABASE_URL = 'file:/data/beartools.db'
 
-# The database is a file on this volume, so the app must run on exactly one machine.
-[mounts]
-  source = "beartools_data"
-  destination = "/data"
+[[mounts]]
+  source = 'beartools_data'
+  destination = '/data'
 
 [http_service]
-  internal_port = 3000
+  internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
 
   [[http_service.checks]]
-    method = "GET"
-    path = "/api/health"
-    interval = "30s"
-    timeout = "5s"
-    grace_period = "15s"
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '15s'
+    method = 'GET'
+    path = '/api/health'
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  size = 'shared-cpu-1x'
+  memory = '512mb'
