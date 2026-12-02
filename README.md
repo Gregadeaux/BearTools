@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BearTools
 
-## Getting Started
+One website, many small apps. Each app is built by students, usually with an AI coding agent, and they all share one look, one database and one deployment.
 
-First, run the development server:
+## Start here
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. You need [Node.js 22 or newer](https://nodejs.org) and git. Full setup: [docs/getting-started.md](docs/getting-started.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Make your own app
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run new:app -- my-app --name "My App"
+```
 
-## Learn More
+Then open <http://localhost:3000/apps/my-app> and edit `src/app/apps/my-app/page.tsx`. Add `--db` if the app needs to save data. Walkthrough: [docs/building-an-app.md](docs/building-an-app.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Before you share your work
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run verify
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Using an AI agent
 
-## Deploy on Vercel
+Every agent should read [AGENTS.md](AGENTS.md) first. Most do automatically. It links to step-by-step skills in `.agents/skills/`. Tips for getting good results: [docs/working-with-ai.md](docs/working-with-ai.md).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Documentation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Document | What it covers |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Rules, commands and definition of done, for agents and people |
+| [docs/getting-started.md](docs/getting-started.md) | Setting up and running the site |
+| [docs/architecture.md](docs/architecture.md) | How the project is organized and why |
+| [docs/building-an-app.md](docs/building-an-app.md) | Building a mini-app step by step |
+| [docs/styling.md](docs/styling.md) | The shared theme and ui-sdk |
+| [docs/database.md](docs/database.md) | Tables, migrations, reading and writing |
+| [docs/deployment.md](docs/deployment.md) | Fly.io and GitHub Actions |
+| [docs/working-with-ai.md](docs/working-with-ai.md) | Working well with coding agents |
+
+## Stack
+
+Next.js 16, React 19, TypeScript, [ui-sdk](https://ui-sdk.dev) with Tailwind CSS 4, Drizzle ORM on SQLite (libSQL), deployed to Fly.io.

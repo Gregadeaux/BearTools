@@ -1,0 +1,33 @@
+# Fly.io configuration. See docs/deployment.md before changing anything.
+
+# TODO(maintainer): choose a globally unique name and the region nearest your users.
+app = "beartools"
+primary_region = "ord"
+
+[build]
+
+[env]
+  DATABASE_URL = "file:/data/beartools.db"
+
+# The database is a file on this volume, so the app must run on exactly one machine.
+[mounts]
+  source = "beartools_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
