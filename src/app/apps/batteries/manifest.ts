@@ -6,7 +6,7 @@ export default defineApp({
   description:
     "Log each battery's Battery Beak readings and watch its health over time.",
   accent: "green",
-  status: "draft",
+  status: "live",
   usesDatabase: true,
   authors: ["BearTools maintainers"],
 });

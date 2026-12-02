@@ -6,7 +6,7 @@ export default defineApp({
   description:
     "See whether an FRC elevator reaches a goal height, and how much its stages overlap there.",
   accent: "blue",
-  status: "draft",
+  status: "live",
   usesDatabase: false,
   authors: ["BearTools maintainers"],
 });

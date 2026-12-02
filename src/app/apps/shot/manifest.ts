@@ -6,7 +6,7 @@ export default defineApp({
   description:
     "Work out the flywheel speed a shot needs, how forgiving it is, and the motors that can deliver it.",
   accent: "violet",
-  status: "draft",
+  status: "live",
   usesDatabase: false,
   authors: ["BearTools maintainers"],
 });
