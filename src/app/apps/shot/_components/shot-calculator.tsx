@@ -18,7 +18,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { Card } from "@/components/card";
 import { BALLS, CUSTOM_BALL } from "../_lib/balls";
 import type { Ball, Goal } from "../_lib/flight";
-import { MOTORS } from "../_lib/motors";
+import type { Settings, ShotInputs } from "../_lib/settings";
 import {
   mostForgivingAngle,
   scatter,
@@ -27,67 +27,12 @@ import {
 } from "../_lib/shooter";
 import { DEGREE, FOOT, INCH, POUND, RPM } from "../_lib/units";
 import { Choice, Dial, Stat, StepHeading } from "./controls";
-import { DrivePanel, type DriveInputs } from "./drive-panel";
+import { DrivePanel } from "./drive-panel";
+import { ShareButton } from "./share-button";
 import { ShotDiagram } from "./shot-diagram";
 
 const SHOTS = 300;
 const DRAWN = 40;
-
-const FIRST_BALL = BALLS[0];
-
-/** Everything on the page that the person can change. Inches, feet, pounds, degrees. */
-type Inputs = {
-  ballId: string;
-  ballDiameter: number;
-  ballWeight: number;
-  ballInertia: number;
-  shooterKind: Shooter["kind"];
-  wheelDiameter: number;
-  rollerDiameter: number;
-  rollerRatio: number;
-  angle: number;
-  releaseHeight: number;
-  goalKind: Goal["kind"];
-  goalHeight: number;
-  goalDistance: number;
-  goalOpening: number;
-  /** Nearly every shot is within this many degrees of the release angle. */
-  angleSpread: number;
-  /** Nearly every shot is within this many RPM of the wheel speed. */
-  speedSpread: number;
-};
-
-const DEFAULTS: Inputs = {
-  ballId: FIRST_BALL.id,
-  ballDiameter: FIRST_BALL.diameter,
-  ballWeight: FIRST_BALL.weight,
-  ballInertia: FIRST_BALL.inertia,
-  shooterKind: "hood",
-  wheelDiameter: 4,
-  rollerDiameter: 2,
-  rollerRatio: 1,
-  angle: 60,
-  releaseHeight: 20,
-  goalKind: "top",
-  goalHeight: 72,
-  goalDistance: 10,
-  goalOpening: 42,
-  angleSpread: 1,
-  speedSpread: 75,
-};
-
-const DRIVE_DEFAULTS: DriveInputs = {
-  motorId: MOTORS[0].id,
-  count: 1,
-  ratio: 1,
-  flywheelWeight: 2,
-  currentLimit: 60,
-  compression: 0.75,
-  rate: 4,
-  firmness: FIRST_BALL.firmness,
-  grip: 1,
-  wrap: 60,
-};
 
 const WHY_NOT = {
   "no-fit": "The ball is bigger than the opening.",
@@ -100,10 +45,10 @@ const WHY_NOT = {
 const rpm = (radPerSecond: number) =>
   `${(Math.round(radPerSecond / RPM / 10) * 10).toLocaleString()} RPM`;
 
-export function ShotCalculator() {
-  const [inputs, setInputs] = useState(DEFAULTS);
-  const [drive, setDrive] = useState(DRIVE_DEFAULTS);
-  const set = <K extends keyof Inputs>(key: K, value: Inputs[K]) =>
+export function ShotCalculator({ initial }: { initial: Settings }) {
+  const [inputs, setInputs] = useState(initial.shot);
+  const [drive, setDrive] = useState(initial.drive);
+  const set = <K extends keyof ShotInputs>(key: K, value: ShotInputs[K]) =>
     setInputs((current) => ({ ...current, [key]: value }));
 
   // The sliders stay smooth while the simulation catches up.
@@ -224,11 +169,14 @@ export function ShotCalculator() {
   return (
     <div className="flex flex-col gap-12">
       <section className="flex flex-col gap-5">
-        <StepHeading
-          step={1}
-          title="The shot"
-          blurb="What the ball has to do to score. No motors yet."
-        />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <StepHeading
+            step={1}
+            title="The shot"
+            blurb="What the ball has to do to score. No motors yet."
+          />
+          <ShareButton settings={{ shot: inputs, drive }} />
+        </div>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
           <Card
             className="flex flex-col gap-5 lg:sticky lg:top-20"

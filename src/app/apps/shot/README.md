@@ -17,6 +17,10 @@ The **speed window** is the most useful output: how far off the wheel speed can 
 
 Takes the wheel speed and speed window from step 1 and asks whether a real drive can hold it: motor, how many, gearing, current limit, flywheel weight, compression, and balls per second. The small chart shows the flywheel speed as each of 8 balls in a burst leaves, against the band of speeds that score.
 
+## Sharing
+
+The **Share** button puts every setting from both steps in the address bar and copies the link. Opening the link restores them. Values outside a slider's range are pulled back inside it, and anything missing falls back to the default.
+
 ## The physics
 
 Everything is calculated in SI units in `_lib/`; the page converts to inches, feet and pounds.
@@ -57,13 +61,15 @@ Everything is calculated in SI units in `_lib/`; the page converts to inches, fe
 ## Files
 
 - `manifest.ts`: name, description and status.
-- `page.tsx`: renders the calculator. Nothing is stored.
+- `page.tsx`: reads settings from the link, then renders the calculator. Nothing is stored.
 - `_lib/units.ts`: inch, foot, pound, degree and RPM conversions.
 - `_lib/flight.ts`: one ball flying through the air, and whether it scores.
 - `_lib/shooter.ts`: wheel speed to launch, the solver, the speed window, the best angle, and the 300-shot scatter.
 - `_lib/drive.ts`: motors, speed lost per ball, spin-up, recovery, bursts and grip.
 - `_lib/motors.ts`, `_lib/balls.ts`: the data.
+- `_lib/settings.ts`: every setting, its default, and how it is written to and read from a shared link.
 - `_components/shot-calculator.tsx`: the page's state and step 1.
 - `_components/drive-panel.tsx`: step 2.
 - `_components/shot-diagram.tsx`, `burst-chart.tsx`: the two pictures (hand-written SVG).
+- `_components/share-button.tsx`: the Share button.
 - `_components/controls.tsx`: the slider, choice and number pieces both steps share.

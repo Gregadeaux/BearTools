@@ -18,27 +18,11 @@ import { Card } from "@/components/card";
 import { solveDrive } from "../_lib/drive";
 import type { Ball } from "../_lib/flight";
 import { MOTORS } from "../_lib/motors";
+import type { DriveInputs } from "../_lib/settings";
 import type { Shooter, Solution } from "../_lib/shooter";
 import { DEGREE, INCH, POUND, POUND_FORCE, RPM } from "../_lib/units";
 import { BurstChart } from "./burst-chart";
 import { Choice, Dial, Stat } from "./controls";
-
-/** Part 2's controls. Inches, pounds, degrees. */
-export type DriveInputs = {
-  motorId: string;
-  count: number;
-  /** Flywheel RPM divided by motor RPM. */
-  ratio: number;
-  flywheelWeight: number;
-  currentLimit: number;
-  compression: number;
-  /** Balls per second. */
-  rate: number;
-  /** Pounds of force to squash the ball one inch. */
-  firmness: number;
-  grip: number;
-  wrap: number;
-};
 
 const rpm = (radPerSecond: number) =>
   `${(Math.round(radPerSecond / RPM / 10) * 10).toLocaleString()} RPM`;
