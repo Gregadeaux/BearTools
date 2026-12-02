@@ -2,6 +2,7 @@ import type { AppManifest } from "./types";
 import guestbook from "@/app/apps/guestbook/manifest";
 import hello from "@/app/apps/hello/manifest";
 import elevator from "@/app/apps/elevator/manifest";
+import batteries from "@/app/apps/batteries/manifest";
 
 /**
  * Every mini-app, in the order the sidebar and overview show them.
@@ -11,6 +12,7 @@ export const apps: AppManifest[] = [
   hello,
   guestbook,
   elevator,
+  batteries,
   // new-app:insert (keep this line; the generator adds apps above it)
 ];
 

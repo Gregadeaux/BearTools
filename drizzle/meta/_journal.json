@@ -8,6 +8,20 @@
       "when": 1796231461247,
       "tag": "0000_wooden_lilith",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796238147031,
+      "tag": "0001_known_serpent_society",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796244256909,
+      "tag": "0002_needy_outlaw_kid",
+      "breakpoints": true
     }
   ]
 }
