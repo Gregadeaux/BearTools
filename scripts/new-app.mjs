@@ -29,6 +29,8 @@ if (existsSync(dir)) stop(`src/app/apps/${slug} already exists.`);
 const words = slug.split("-");
 const name = givenName ?? words.map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const camel = words.map((w, i) => (i === 0 ? w : w[0].toUpperCase() + w.slice(1))).join("");
+const accents = ["amber", "rose", "violet", "blue", "teal", "green"];
+const accent = accents[[...slug].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % accents.length];
 const table = `${slug.replaceAll("-", "_")}_items`;
 
 const files = {
@@ -38,6 +40,7 @@ export default defineApp({
   slug: "${slug}",
   name: ${JSON.stringify(name)},
   description: "TODO: one sentence saying what this app does.",
+  accent: "${accent}",
   status: "draft",
   usesDatabase: ${withDb},
   authors: ["TODO: your name"],

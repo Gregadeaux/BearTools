@@ -12,7 +12,9 @@ Every mini-app shares one look, in the style of shadcn/ui. It comes from three l
 
 `src/app/globals.css` is the only place the theme is set. It does two things:
 
-1. Sets ui-sdk's `--ui-*` tokens (corner radius, fonts). Colors use ui-sdk's neutral defaults, which switch between light and dark with the system setting.
+1. Sets ui-sdk's `--ui-*` tokens: corner radius, fonts, warm neutral surfaces, and the honey brand color (`--ui-primary`). It also defines the six accent colors apps can choose from.
+
+   The site is light for everyone (`color-scheme: light`). Every color is still written as `light-dark(light, dark)`, so following each visitor's system setting instead is one line: `color-scheme: light dark`.
 2. Maps those tokens to Tailwind names, so your classes use the same values.
 
 | Tailwind class | Token | Use for |
@@ -24,11 +26,22 @@ Every mini-app shares one look, in the style of shadcn/ui. It comes from three l
 | `border-border` | `--ui-border` | Dividers and card edges |
 | `border-input` | `--ui-input` | Edges of controls |
 | `bg-primary`, `text-primary-foreground` | `--ui-primary`, `--ui-primary-foreground` | Filled, important elements |
+| `text-accent`, `border-accent` | `--app-accent` | A highlight in the current app's color |
+| `bg-accent-soft` | `--app-accent`, mixed into the background | The tinted fill behind such a highlight |
+| `bg-sidebar` | `--sidebar` | The sidebar surface |
 | `text-destructive` | `--ui-destructive` | Errors |
 | `outline-ring` | `--ui-ring-border` | Focus outlines |
 | `rounded-ui` | `--ui-radius` | Corners |
 
 Because colors are tokens, changing the brand later is a few lines in one file. That only holds if no app hard-codes a color, so: no `bg-white`, no `text-gray-600`, no hex codes, no `dark:` variants.
+
+## Accent colors
+
+Each app picks one `accent` in its `manifest.ts`: `amber`, `rose`, `violet`, `blue`, `teal` or `green`. `AppFrame` puts `data-accent="..."` on the app's wrapper, and inside it `text-accent`, `border-accent` and `bg-accent-soft` resolve to that color. The sidebar and overview use the same mechanism for each app's icon.
+
+Use it sparingly: a key number, a status chip, the selected item. Buttons stay in the brand color so actions look the same in every app.
+
+To add a seventh accent: add `--accent-<name>` and a `[data-accent="<name>"]` rule in `globals.css`, the name in `APP_ACCENTS` in `src/lib/apps/types.ts`, and the name in `scripts/new-app.mjs`.
 
 ## Using components
 
@@ -50,13 +63,14 @@ Components show their state as attributes, which Tailwind can target: `data-pres
 
 - `AppFrame` (`src/components/app-frame.tsx`): the title block at the top of every app. Already in each app's `layout.tsx`.
 - `Card` (`src/components/card.tsx`): a bordered box.
-- `SiteHeader` (`src/components/site-header.tsx`): the bar at the top of the site.
+- `AppIcon` (`src/components/app-icon.tsx`): the app's first letter on a tile in its accent color.
+- `DashboardShell` (`src/components/dashboard-shell.tsx`): the sidebar and top bar around every page. Below 1024px the sidebar becomes a menu button that opens a ui-sdk `Drawer`.
 
 If several apps need the same new piece, propose adding it to `src/components` rather than copying it a third time.
 
 ## Changing the theme (maintainers)
 
-Edit the `:root` block in `src/app/globals.css`. For example, a brand color:
+Edit the `:root` block in `src/app/globals.css`. For example, a different brand color:
 
 ```css
 :root {

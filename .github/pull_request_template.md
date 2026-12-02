@@ -5,7 +5,7 @@
 ## How I checked it
 
 - [ ] `npm run verify` passes on my computer
-- [ ] I used the feature in the browser (including dark mode and a narrow window)
+- [ ] I used the feature in the browser (including a narrow window)
 - [ ] Only my app's folder changed, or I explained below why not
 
 ## AI use

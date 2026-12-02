@@ -1,6 +1,6 @@
 ---
 name: build-beartools-ui
-description: The look-and-feel rules for every BearTools mini-app. Covers which ui-sdk component to use, the theme tokens that keep dark mode working, layout with Tailwind, and the shared Card and AppFrame. Use before writing or changing any page, form, button, dialog or other UI in this repository.
+description: The look-and-feel rules for every BearTools mini-app. Covers which ui-sdk component to use, the theme tokens and per-app accent color, layout with Tailwind, and the shared Card, AppIcon and AppFrame. Use before writing or changing any page, form, button, dialog or other UI in this repository.
 ---
 
 # Build UI the BearTools way
@@ -32,7 +32,7 @@ Rules:
 
 ## 2. Colors come from tokens
 
-The site follows the system's light or dark setting automatically. That only works if you use these Tailwind classes instead of fixed colors:
+The whole site's palette (warm neutrals, a honey brand color, one accent color per app) is defined once in `src/app/globals.css`. Use these Tailwind classes instead of fixed colors, so it stays consistent and can be changed in one place:
 
 | Use | Class |
 | --- | --- |
@@ -42,14 +42,18 @@ The site follows the system's light or dark setting automatically. That only wor
 | Hover or subtle fill | `bg-muted` |
 | Lines and card edges | `border-border` |
 | Filled, important things | `bg-primary text-primary-foreground` |
+| A highlight in this app's own color | `text-accent`, `bg-accent-soft`, `border-accent` |
 | Errors | `text-destructive` |
 | Rounded corners | `rounded-ui` |
 
-Never write `bg-white`, `bg-black`, `text-gray-500`, `border-neutral-200`, a hex code, or `dark:` variants. If you need a color that has no token, ask.
+Never write `bg-white`, `bg-black`, `text-gray-500`, `bg-blue-600`, `border-neutral-200`, a hex code, or `dark:` variants. If you need a color that has no token, ask.
+
+Use color sparingly. Most of a page is neutral; the accent marks the one or two things that matter (a key number, a status chip, the current item). Buttons stay in the brand color (`data-variant="solid"`) so actions look the same in every app. Put `text-accent` only on `bg-background`, `bg-muted` or `bg-accent-soft`, never on `bg-primary`.
 
 ## 3. Layout comes from Tailwind and shared pieces
 
-- `AppFrame` (already in the app's `layout.tsx`) draws the app's title and description. Don't add another page title.
+- The sidebar and top bar come from the root layout. An app never draws its own navigation bar around the page; for sections inside an app use ui-sdk `Tabs`.
+- `AppFrame` (already in the app's `layout.tsx`) draws the app's icon, title and description, and sets the app's accent color for everything inside. Don't add another page title.
 - `Card` from `@/components/card` is the bordered box. Use it to group content: `<Card className="flex flex-col gap-4">`.
 - Use Tailwind for spacing and layout only: `flex`, `grid`, `gap-4`, `max-w-md`, `sm:grid-cols-2`.
 - Space things with `gap-*` on a flex or grid parent rather than margins on children.
@@ -65,12 +69,12 @@ Never write `bg-white`, `bg-black`, `text-gray-500`, `border-neutral-200`, a hex
 
 ## 5. Look at it
 
-Open the page with `npm run dev`. Check it narrow and wide, in light and dark mode, and using only the keyboard (Tab, Enter, Escape). Text must be easy to read against its background.
+Open the page with `npm run dev`. Check it narrow and wide, and using only the keyboard (Tab, Enter, Escape). Text must be easy to read against its background.
 
 ## Examples to copy
 
 - A form with state: `src/app/apps/hello/_components/greeter.tsx`
 - A form that saves to the server and shows an error: `src/app/apps/guestbook/_components/entry-form.tsx`
-- A grid of cards: `src/app/page.tsx`
+- Stat tiles and a grid of cards with accent chips: `src/app/page.tsx`
 
 For anything deeper (building a component ui-sdk doesn't ship, testing, making a page usable by agents), follow the `ui-sdk` skill.

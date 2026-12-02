@@ -46,7 +46,7 @@ Checks can't see whether the page is right.
 1. `npm run dev`, open `http://localhost:3000/apps/<slug>`.
 2. Use the feature the way a person would, including a wrong input and an empty state.
 3. Check the browser console for errors.
-4. Check dark mode and a narrow window.
+4. Check a narrow window (the sidebar becomes a menu button below 1024px).
 
 If you can't open a browser, say so clearly and ask the person to do this step.
 

@@ -16,7 +16,7 @@ npm run dev
 
 Open <http://localhost:3000/apps/tip-calculator>. You'll see an empty card.
 
-Fill in `description` and `authors` in `src/app/apps/tip-calculator/manifest.ts`.
+Fill in `description` and `authors`, and pick another `accent` color if you don't like the one you were given, in `src/app/apps/tip-calculator/manifest.ts`.
 
 ## 3. Build the page
 
@@ -68,7 +68,7 @@ If the app must remember things, see [database.md](database.md). In short: creat
 
 1. Update the app's `README.md`.
 2. Run `npm run verify` and fix what it reports.
-3. Try the app: wrong input, empty input, narrow window, dark mode, keyboard only.
+3. Try the app: wrong input, empty input, narrow window, keyboard only.
 4. Commit and open a pull request (see the `submit-your-work` skill).
 5. When a maintainer agrees it's ready, change `status` to `"live"` in the manifest.
 
@@ -79,6 +79,6 @@ If the app must remember things, see [database.md](database.md). In short: creat
 | `useState` in a file without `"use client"` | Build error | Add `"use client"` as the first line of that component file |
 | `"use client"` on `page.tsx` for a big page | Works, but everything ships to the browser and can't read the database | Keep the page on the server; make the small interactive part a client component |
 | `import ... from "@ui-sdk/react"` | Module not found | Import from the entry: `@ui-sdk/react/button` |
-| `bg-white text-black` | Unreadable in dark mode | `bg-background text-foreground` |
+| `bg-white text-black` | Ignores the theme; breaks when it changes | `bg-background text-foreground` |
 | Importing from another app | `check:apps` fails | Copy the few lines, or ask for it to be shared |
 | Calling `getDb()` outside `<Suspense>` | Build error about uncached data | Wrap the component in `<Suspense>` in the page |

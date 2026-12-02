@@ -71,7 +71,7 @@ for (const slug of slugs) {
   if (!registry.includes(`@/app/apps/${slug}/manifest`)) {
     fail(
       "src/lib/apps/registry.ts",
-      `The app '${slug}' is not registered, so the home page will not list it.`,
+      `The app '${slug}' is not registered, so the sidebar and overview will not list it.`,
       `Import its manifest and add it to the apps array.`,
     );
   }

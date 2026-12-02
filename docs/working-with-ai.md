@@ -48,7 +48,7 @@ Agents are confident even when wrong. Before accepting work:
 1. **Read the diff** (`git diff`). If you can't explain a change, ask the agent to explain it, and keep asking until you can.
 2. **Only your app changed?** Changes outside `src/app/apps/<your-slug>/` need a reason.
 3. **Run `npm run verify` yourself.** Don't rely on "all checks pass".
-4. **Use the feature in the browser**, including wrong input and dark mode.
+4. **Use the feature in the browser**, including wrong input and a narrow window.
 5. **Look for shortcuts**: `any`, `@ts-ignore`, `eslint-disable`, deleted checks, hard-coded colors, a new npm package you didn't ask for.
 
 ## What agents get wrong here

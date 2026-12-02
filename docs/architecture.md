@@ -9,8 +9,8 @@ BearTools is a single Next.js application. Inside it live many **mini-apps** tha
 │                                                                                      │
 │  Platform (shared, changes rarely)                                                   │
 │    src/app/layout.tsx, globals.css   site frame and theme                            │
-│    src/app/page.tsx                  home page: lists the apps                       │
-│    src/components/                   AppFrame, Card, SiteHeader                      │
+│    src/app/page.tsx                  overview page: lists the apps                   │
+│    src/components/                   DashboardShell, AppFrame, AppIcon, Card         │
 │    src/lib/apps/                     the app list (registry) and manifest type       │
 │    src/lib/db/                       database connection and migrations              │
 │                                                                                      │
@@ -26,7 +26,7 @@ Mini-apps depend on the platform. The platform never depends on a mini-app (exce
 
 ```text
 src/app/apps/grade-tracker/        → URL /apps/grade-tracker
-├── manifest.ts        name, description, status, usesDatabase, authors
+├── manifest.ts        name, description, accent color, status, usesDatabase, authors
 ├── layout.tsx         wraps pages in AppFrame and sets the page title
 ├── page.tsx           the first page
 ├── README.md          notes for the next person
@@ -42,7 +42,7 @@ Folders that start with `_` are private: Next.js never turns them into URLs. Eve
 
 ### The manifest and the registry
 
-`manifest.ts` describes the app. `src/lib/apps/registry.ts` imports every manifest into one list, which the home page shows. Apps with `status: "draft"` appear locally but are hidden from the home page on the live site (the URL still works if you know it).
+`manifest.ts` describes the app. `src/lib/apps/registry.ts` imports every manifest into one list, which the sidebar and the overview page show. Apps with `status: "draft"` appear locally but are hidden from both on the live site (the URL still works if you know it).
 
 The registry is a plain list on purpose: you can read it and see every app. `npm run new:app` adds to it for you.
 
@@ -51,11 +51,11 @@ The registry is a plain list on purpose: you can read it and see every app. `npm
 | Rule | Why | Enforced by |
 | --- | --- | --- |
 | An app has `manifest.ts`, `layout.tsx`, `page.tsx`, `README.md` | Every app is discoverable and documented | `npm run check:apps` |
-| An app is in the registry | So it appears on the home page | `npm run check:apps` |
+| An app is in the registry | So it appears in the sidebar and overview | `npm run check:apps` |
 | Apps don't import from other apps | Changing one app can never break another | `npm run check:apps` |
 | Shared code doesn't import from apps | The platform works no matter which apps exist | `npm run check:apps` |
 | Table names start with the app's slug | Apps can't collide in the shared database | `npm run check:apps` |
-| Controls are ui-sdk components; colors are tokens | One consistent, accessible look, in light and dark | Review ([styling.md](styling.md)) |
+| Controls are ui-sdk components; colors are tokens | One consistent, accessible look that can be re-themed in one file | Review ([styling.md](styling.md)) |
 | Code is typed and lint-clean and builds | It will run in production | `npm run verify`, and CI on every pull request |
 
 ## Request flow

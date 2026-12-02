@@ -27,7 +27,7 @@ It creates:
 
 ```text
 src/app/apps/grade-tracker/
-├── manifest.ts      name, description, status, authors
+├── manifest.ts      name, description, accent color, status, authors
 ├── layout.tsx       wraps the app in the shared frame; rarely needs changes
 ├── page.tsx         the first page
 ├── README.md        notes for the next person
@@ -36,7 +36,7 @@ src/app/apps/grade-tracker/
 
 ## 3. Fill in the TODOs
 
-- `manifest.ts`: write the real `description` and `authors`. Leave `status: "draft"` until a maintainer says it is ready; drafts are hidden from the home page on the live site but always visible locally.
+- `manifest.ts`: write the real `description` and `authors`. `accent` is the app's color (`amber`, `rose`, `violet`, `blue`, `teal` or `green`); the generator picks one, change it if the person wants another. Leave `status: "draft"` until a maintainer says it is ready; drafts are hidden from the sidebar and overview on the live site but always visible locally.
 - `README.md`: what the app does and anything surprising about it.
 
 ## 4. Build the first page

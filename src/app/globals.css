@@ -6,14 +6,60 @@
 /*
  * The one place the look of every mini-app is decided.
  * ui-sdk's stylesheet reads these --ui-* tokens; see docs/styling.md.
+ * Every color is light-dark(light, dark). The site is light for everyone;
+ * change color-scheme to "light dark" to follow each visitor's system setting instead.
  */
 :root {
+  color-scheme: light;
   --ui-radius: 0.5rem;
   --ui-font-sans:
     var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;
   --ui-font-mono:
     var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Warm neutrals. */
+  --ui-background: light-dark(oklch(0.995 0.003 80), oklch(0.165 0.006 60));
+  --ui-foreground: light-dark(oklch(0.2 0.012 60), oklch(0.97 0.006 80));
+  --ui-muted: light-dark(oklch(0.96 0.008 80), oklch(0.235 0.009 60));
+  --ui-muted-foreground: light-dark(oklch(0.5 0.018 60), oklch(0.74 0.016 75));
+  --ui-border: light-dark(oklch(0.91 0.01 80), oklch(0.3 0.011 60));
+
+  /* The brand color: honey. Buttons, checked states and the logo use it. */
+  --ui-primary: light-dark(oklch(0.5 0.13 55), oklch(0.82 0.13 78));
+  --ui-primary-foreground: light-dark(oklch(0.99 0.01 85), oklch(0.2 0.04 60));
+
+  --sidebar: light-dark(oklch(0.975 0.007 80), oklch(0.195 0.008 60));
+
+  /* Accent colors a mini-app can pick in its manifest. */
+  --accent-amber: light-dark(oklch(0.5 0.13 55), oklch(0.82 0.13 78));
+  --accent-rose: light-dark(oklch(0.5 0.17 12), oklch(0.8 0.11 12));
+  --accent-violet: light-dark(oklch(0.48 0.18 295), oklch(0.8 0.11 295));
+  --accent-blue: light-dark(oklch(0.48 0.15 250), oklch(0.8 0.1 245));
+  --accent-teal: light-dark(oklch(0.46 0.09 195), oklch(0.82 0.1 190));
+  --accent-green: light-dark(oklch(0.46 0.12 150), oklch(0.82 0.13 150));
+
+  /* The accent in effect here. Anything inside a [data-accent] element gets that app's color. */
+  --app-accent: var(--ui-primary);
+}
+
+[data-accent="amber"] {
+  --app-accent: var(--accent-amber);
+}
+[data-accent="rose"] {
+  --app-accent: var(--accent-rose);
+}
+[data-accent="violet"] {
+  --app-accent: var(--accent-violet);
+}
+[data-accent="blue"] {
+  --app-accent: var(--accent-blue);
+}
+[data-accent="teal"] {
+  --app-accent: var(--accent-teal);
+}
+[data-accent="green"] {
+  --app-accent: var(--accent-green);
 }
 
 /* Lets Tailwind classes use the same tokens: bg-background, text-muted-foreground, border-border... */
@@ -28,6 +74,13 @@
   --color-primary-foreground: var(--ui-primary-foreground);
   --color-destructive: var(--ui-destructive);
   --color-ring: var(--ui-ring-border);
+  --color-sidebar: var(--sidebar);
+  --color-accent: var(--app-accent);
+  --color-accent-soft: color-mix(
+    in oklab,
+    var(--app-accent) 13%,
+    var(--ui-background)
+  );
   --font-sans: var(--ui-font-sans);
   --font-mono: var(--ui-font-mono);
   --radius-ui: var(--ui-radius);
