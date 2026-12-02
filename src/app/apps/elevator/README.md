@@ -8,8 +8,20 @@ Answers two questions about an FRC telescoping elevator: **does it reach the goa
 - `page.tsx`: renders the calculator.
 - `_lib/model.ts`: the geometry. Pure functions, no React. Change the math here.
 - `_lib/kits.ts`: what each bearing-block kit fixes about the build.
+- `_lib/settings.ts`: the settings, their limits, and reading and writing them as a link.
 - `_components/calculator.tsx`: state, controls and the text outputs.
+- `_components/share-button.tsx`: the Share button.
 - `_components/elevator-diagram.tsx`: the SVG front view.
+
+## Sharing
+
+**Share** writes every setting into the address bar and copies that link:
+
+```text
+/apps/elevator?goal=72&stages=2&stage=42&carriage=10&reach=5&overlap=6&base=2&kit=wcp&rigging=cascade
+```
+
+Opening the link restores the settings. A missing or invalid value falls back to its default, and numbers are clamped to the slider limits, so a hand-edited link can't break the page. The address bar only changes when Share is pressed, not on every slider move. When adding a setting, add it to `Settings`, `DEFAULTS`, `parseSettings` and `settingsQuery` in `_lib/settings.ts`.
 
 ## The model
 
@@ -37,11 +49,11 @@ All lengths are inches.
 
 All three kits are bearing blocks for 2×1 in tube that the team cuts to length (47 in is the stock length sold). **None of the vendors publishes a minimum overlap**, so it is a setting. Community rules of thumb are 6 to 8 in, or about 20% of the stage.
 
-| Kit | Rigging | What it means for the build | Source |
-| --- | --- | --- | --- |
-| WCP Belt-in-Tube block (WCP-2113) | Continuous, as teams have built it. The vendor does not say | The belt turns on an idler inside each tube end. The belt block (1.5 in) and corner block (1.0 in) stack above the tube | [Product](https://wcproducts.com/products/elevator-components), [assembly](https://docs.wcproducts.com/welcome/system-and-structure/elevator-bearing-blocks/assembly-instructions/belt-in-tube-elevator-block), [Chief Delphi](https://www.chiefdelphi.com/t/wcp-2025-26-product-release-updates/504530/126) |
-| SDS Billet Elevator Bearing Block | None included | Blocks and tube plugs, four blocks per stage. The team supplies the rigging | [Product](https://www.swervedrivespecialties.com/products/billet-elevator-bearing-block) |
-| Thrifty Elevator | Cascade: #25H chain to the first stage, Dyneema to the carriage | Blocks sit flush with the tube ends, "no vertical travel lost" | [Product](https://thethriftybot.com/products/thrifty-elevator-stage-kit) |
+| Kit                               | Rigging                                                         | What it means for the build                                                                                             | Source                                                                                                                                                                                                                                                                                                       |
+| --------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| WCP Belt-in-Tube block (WCP-2113) | Continuous, as teams have built it. The vendor does not say     | The belt turns on an idler inside each tube end. The belt block (1.5 in) and corner block (1.0 in) stack above the tube | [Product](https://wcproducts.com/products/elevator-components), [assembly](https://docs.wcproducts.com/welcome/system-and-structure/elevator-bearing-blocks/assembly-instructions/belt-in-tube-elevator-block), [Chief Delphi](https://www.chiefdelphi.com/t/wcp-2025-26-product-release-updates/504530/126) |
+| SDS Billet Elevator Bearing Block | None included                                                   | Blocks and tube plugs, four blocks per stage. The team supplies the rigging                                             | [Product](https://www.swervedrivespecialties.com/products/billet-elevator-bearing-block)                                                                                                                                                                                                                     |
+| Thrifty Elevator                  | Cascade: #25H chain to the first stage, Dyneema to the carriage | Blocks sit flush with the tube ends, "no vertical travel lost"                                                          | [Product](https://thethriftybot.com/products/thrifty-elevator-stage-kit)                                                                                                                                                                                                                                     |
 
 Rigging theory: [FRCDesign.org](https://www.frcdesign.org/learning-course/stage2/2d/introduction/), [Game Manual 0](https://gm0.org/en/latest/docs/common-mechanisms/linear-motion-guide/rigging.html). Overlap rules of thumb: [Chief Delphi](https://www.chiefdelphi.com/t/minimum-elevator-overlap/484263).
 

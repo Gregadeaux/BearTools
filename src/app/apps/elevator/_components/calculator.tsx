@@ -30,7 +30,9 @@ import { useState } from "react";
 import { Card } from "@/components/card";
 import { KITS, RIGGING_NOTE } from "../_lib/kits";
 import { solveElevator, type Rigging } from "../_lib/model";
+import { RANGES, type Settings } from "../_lib/settings";
 import { ElevatorDiagram } from "./elevator-diagram";
+import { ShareButton } from "./share-button";
 
 function inches(value: number) {
   return `${Number(value.toFixed(1))} in`;
@@ -101,16 +103,16 @@ function Stat({
   );
 }
 
-export function Calculator() {
-  const [goal, setGoal] = useState(72);
-  const [stages, setStages] = useState(2);
-  const [frameLength, setFrameLength] = useState(42);
-  const [carriageHeight, setCarriageHeight] = useState(10);
-  const [reachOffset, setReachOffset] = useState(5);
-  const [kitId, setKitId] = useState(KITS[0].id);
-  const [chosenRigging, setChosenRigging] = useState<Rigging>("cascade");
-  const [minOverlap, setMinOverlap] = useState(6);
-  const [baseHeight, setBaseHeight] = useState(2);
+export function Calculator({ initial }: { initial: Settings }) {
+  const [goal, setGoal] = useState(initial.goal);
+  const [stages, setStages] = useState(initial.stages);
+  const [frameLength, setFrameLength] = useState(initial.frameLength);
+  const [carriageHeight, setCarriageHeight] = useState(initial.carriageHeight);
+  const [reachOffset, setReachOffset] = useState(initial.reachOffset);
+  const [kitId, setKitId] = useState(initial.kitId);
+  const [chosenRigging, setChosenRigging] = useState<Rigging>(initial.rigging);
+  const [minOverlap, setMinOverlap] = useState(initial.minOverlap);
+  const [baseHeight, setBaseHeight] = useState(initial.baseHeight);
 
   const kit = KITS.find((candidate) => candidate.id === kitId) ?? KITS[0];
   const rigging = kit.rigging ?? chosenRigging;
@@ -152,13 +154,28 @@ export function Calculator() {
         className="flex flex-col gap-5 lg:sticky lg:top-20"
         aria-live="polite"
       >
-        <div className="flex flex-col gap-1">
-          <p
-            className={`text-4xl font-semibold tracking-tight ${result.reaches ? "text-accent" : "text-destructive"}`}
-          >
-            {headline}
-          </p>
-          <p className="text-sm text-muted-foreground">{detail}</p>
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <p
+              className={`text-4xl font-semibold tracking-tight ${result.reaches ? "text-accent" : "text-destructive"}`}
+            >
+              {headline}
+            </p>
+            <p className="text-sm text-muted-foreground">{detail}</p>
+          </div>
+          <ShareButton
+            settings={{
+              goal,
+              stages,
+              frameLength,
+              carriageHeight,
+              reachOffset,
+              kitId,
+              rigging: chosenRigging,
+              minOverlap,
+              baseHeight,
+            }}
+          />
         </div>
         <div className="flex justify-center">
           <ElevatorDiagram input={input} result={result} />
@@ -195,8 +212,7 @@ export function Calculator() {
             label="Goal height"
             value={goal}
             onChange={setGoal}
-            min={12}
-            max={120}
+            {...RANGES.goal}
           />
 
           <Field>
@@ -221,24 +237,21 @@ export function Calculator() {
             label="Stage height"
             value={frameLength}
             onChange={setFrameLength}
-            min={12}
-            max={60}
+            {...RANGES.frameLength}
           />
           <Dial
             label="Carriage height"
             hint="Taller is stiffer, and costs travel inch for inch."
             value={carriageHeight}
             onChange={setCarriageHeight}
-            min={4}
-            max={24}
+            {...RANGES.carriageHeight}
           />
           <Dial
             label="Reach point"
             hint="The part of your mechanism that must hit the goal, measured up from the carriage's bottom edge."
             value={reachOffset}
             onChange={setReachOffset}
-            min={-12}
-            max={36}
+            {...RANGES.reachOffset}
           />
         </Card>
 
@@ -303,16 +316,14 @@ export function Calculator() {
                   hint="How much of a stage must stay inside the one below. Teams commonly keep 6 to 8 in."
                   value={minOverlap}
                   onChange={setMinOverlap}
-                  min={2}
-                  max={16}
+                  {...RANGES.minOverlap}
                 />
                 <Dial
                   label="Base above floor"
                   hint="Bottom of the fixed tubes to the carpet."
                   value={baseHeight}
                   onChange={setBaseHeight}
-                  min={0}
-                  max={12}
+                  {...RANGES.baseHeight}
                 />
               </div>
             </CollapsiblePanel>
