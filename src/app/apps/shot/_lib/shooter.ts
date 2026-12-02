@@ -78,8 +78,8 @@ export type Solution =
       energy: number;
     };
 
-/** Fastest flywheel surface speed the solver will consider, m/s. */
-const TOP_SURFACE_SPEED = 90;
+/** Fastest ball the solver will consider, m/s (about 130 ft/s, beyond any FRC shooter). */
+const TOP_BALL_SPEED = 40;
 
 function bisect(low: number, high: number, isHigh: (value: number) => boolean) {
   for (let i = 0; i < 28; i++) {
@@ -94,7 +94,8 @@ function bisect(low: number, high: number, isHigh: (value: number) => boolean) {
 export function solveShot(ball: Ball, shooter: Shooter, goal: Goal): Solution {
   if (goal.opening <= ball.diameter) return { ok: false, reason: "no-fit" };
 
-  const top = TOP_SURFACE_SPEED / (shooter.wheelDiameter / 2);
+  // Ball speed is proportional to wheel speed, so one sample gives the limit.
+  const top = TOP_BALL_SPEED / launchAt(shooter, ball, 1).speed;
   const shot = (wheelSpeed: number) =>
     fly(ball, launchAt(shooter, ball, wheelSpeed), goal);
 

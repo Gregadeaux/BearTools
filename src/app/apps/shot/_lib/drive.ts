@@ -10,8 +10,8 @@ export type Drive = {
   count: number;
   /** Flywheel speed divided by motor speed. Above 1 the wheel turns faster than the motor. */
   ratio: number;
-  /** Mass of the flywheel, kilograms. Treated as a solid disc of the flywheel's diameter. */
-  flywheelMass: number;
+  /** Moment of inertia of everything turning with the flywheel, kg·m². */
+  inertia: number;
   /** Current limit per motor, amps. */
   currentLimit: number;
   /** How much smaller the gap is than the ball, metres. */
@@ -95,7 +95,7 @@ export function solveDrive(
 ): DriveResult {
   const wheelRadius = shooter.wheelDiameter / 2;
   const ballRadius = ball.diameter / 2;
-  const inertia = 0.5 * drive.flywheelMass * wheelRadius ** 2;
+  const { inertia } = drive;
 
   // Per rad/s of flywheel: ball speed (a) and the rim speed of its spin (b).
   const otherRadius =
@@ -138,17 +138,13 @@ export function solveDrive(
   // grip of the wheel. It has to deliver the whole impulse while the ball is in contact.
   const squeeze = drive.firmness * drive.compression;
   const ballSpeed = a * needed;
+  // Hood: the arc the ball rolls around. Roller: the ball touches a wheel while its
+  // centre is within (wheel radius + ball radius) of the wheel's centre, and each
+  // side takes half the compression, which gives a chord of 2·√(c·(R + r)).
   const contactLength =
     shooter.kind === "hood"
       ? drive.wrap * (wheelRadius + ballRadius)
-      : 2 *
-        Math.sqrt(
-          2 *
-            drive.compression *
-            ((wheelRadius * shooter.rollerDiameter) /
-              2 /
-              (wheelRadius + shooter.rollerDiameter / 2)),
-        );
+      : 2 * Math.sqrt(drive.compression * (wheelRadius + ballRadius));
   // The ball starts from rest, so on average it moves at half its exit speed.
   const contactTime = contactLength / (ballSpeed / 2);
   const frictionNeeded = (wheelImpulse * needed) / contactTime;

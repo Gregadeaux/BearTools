@@ -20,9 +20,22 @@ import type { Ball } from "../_lib/flight";
 import { MOTORS } from "../_lib/motors";
 import type { DriveInputs } from "../_lib/settings";
 import type { Shooter, Solution } from "../_lib/shooter";
-import { DEGREE, INCH, POUND, POUND_FORCE, RPM } from "../_lib/units";
+import {
+  DEGREE,
+  INCH,
+  POUND_FORCE,
+  POUND_INCH_SQUARED,
+  RPM,
+} from "../_lib/units";
 import { BurstChart } from "./burst-chart";
 import { Choice, Dial, Stat } from "./controls";
+
+/**
+ * Friction coefficient guessed from the tread's Shore A hardness: 1.3 at 30A,
+ * 1.0 at 60A, 0.65 at 95A. Nobody publishes this for FRC wheels on foam, so it is
+ * a straight line through what teams report, not a measurement.
+ */
+const frictionFor = (durometer: number) => 1.6 - 0.01 * durometer;
 
 const rpm = (radPerSecond: number) =>
   `${(Math.round(radPerSecond / RPM / 10) * 10).toLocaleString()} RPM`;
@@ -62,11 +75,11 @@ export function DrivePanel({
       motor,
       count: inputs.count,
       ratio: inputs.ratio,
-      flywheelMass: inputs.flywheelWeight * POUND,
+      inertia: inputs.inertia * POUND_INCH_SQUARED,
       currentLimit: inputs.currentLimit,
       compression: inputs.compression * INCH,
       firmness: (inputs.firmness * POUND_FORCE) / INCH,
-      grip: inputs.grip,
+      grip: frictionFor(inputs.durometer),
       wrap: inputs.wrap * DEGREE,
       rate: inputs.rate,
     },
@@ -92,8 +105,8 @@ export function DrivePanel({
     headline = "The ball slips";
     detail =
       shooter.kind === "hood"
-        ? "The wheel cannot grip hard enough to get the ball up to speed before it leaves. Squeeze it more, wrap the hood further around, or use a grippier wheel."
-        : "The rollers cannot grip hard enough to get the ball up to speed before it leaves. Squeeze it more or use grippier wheels.";
+        ? "The wheel cannot grip hard enough to get the ball up to speed before it leaves. Squeeze it more, wrap the hood further around, or use a softer wheel."
+        : "The rollers cannot grip hard enough to get the ball up to speed before it leaves. Squeeze it more or use softer wheels.";
   } else if (fades) {
     headline = `Ball ${firstMiss + 1} misses`;
     detail = `Firing ${inputs.rate} a second, the flywheel has not recovered by ball ${firstMiss + 1}. Fire slower, add motor, or use a heavier flywheel.`;
@@ -228,15 +241,15 @@ export function DrivePanel({
         <Card className="flex flex-col gap-6">
           <h3 className="font-medium">Flywheel and squeeze</h3>
           <Dial
-            label="Flywheel weight"
-            hint="Heavier loses less speed to each ball and takes longer to spin up."
-            value={inputs.flywheelWeight}
-            onChange={(next) => set("flywheelWeight", next)}
-            min={0.25}
-            max={10}
-            step={0.25}
-            unit=" lb"
-            digits={2}
+            label="Moment of inertia"
+            hint="Everything on the flywheel shaft added together: the wheels that touch the ball plus any inertia wheel. More loses less speed to each ball and takes longer to spin up."
+            value={inputs.inertia}
+            onChange={(next) => set("inertia", next)}
+            min={0.5}
+            max={80}
+            step={0.5}
+            unit=" lb·in²"
+            digits={1}
           />
           <Dial
             label="Compression"
@@ -271,15 +284,14 @@ export function DrivePanel({
                   unit=" lb/in"
                 />
                 <Dial
-                  label="Wheel grip"
-                  hint="Friction between wheel and ball. Soft rubber is near 1, hard plastic near 0.4."
-                  value={inputs.grip}
-                  onChange={(next) => set("grip", next)}
-                  min={0.2}
-                  max={1.6}
-                  step={0.05}
-                  unit=""
-                  digits={2}
+                  label="Wheel durometer"
+                  hint={`Softer grips better. A rule of thumb, not a measurement: ${inputs.durometer}A is treated as a friction coefficient of ${frictionFor(inputs.durometer).toFixed(2)}.`}
+                  value={inputs.durometer}
+                  onChange={(next) => set("durometer", next)}
+                  min={30}
+                  max={95}
+                  step={5}
+                  unit="A"
                 />
                 {shooter.kind === "hood" ? (
                   <Dial

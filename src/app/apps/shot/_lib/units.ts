@@ -11,5 +11,7 @@ export const POUND = 0.45359237;
 export const DEGREE = Math.PI / 180;
 /** rad/s in one RPM. */
 export const RPM = (2 * Math.PI) / 60;
+/** kg·m² in one lb·in², the unit FRC vendors quote moment of inertia in. */
+export const POUND_INCH_SQUARED = POUND * INCH * INCH;
 /** Newtons in a pound of force. */
 export const POUND_FORCE = 4.4482216;

@@ -33,14 +33,16 @@ export type DriveInputs = {
   count: number;
   /** Flywheel RPM divided by motor RPM. */
   ratio: number;
-  flywheelWeight: number;
+  /** Moment of inertia of everything on the flywheel shaft, lb·in². */
+  inertia: number;
   currentLimit: number;
   compression: number;
   /** Balls per second. */
   rate: number;
   /** Pounds of force to squash the ball one inch. */
   firmness: number;
-  grip: number;
+  /** Hardness of the wheel's tread, Shore A. */
+  durometer: number;
   wrap: number;
 };
 
@@ -71,12 +73,12 @@ export const DEFAULTS: Settings = {
     motorId: MOTORS[0].id,
     count: 1,
     ratio: 1,
-    flywheelWeight: 2,
+    inertia: 4,
     currentLimit: 60,
     compression: 0.75,
     rate: 4,
     firmness: FIRST_BALL.firmness,
-    grip: 1,
+    durometer: 60,
     wrap: 60,
   },
 };
@@ -103,12 +105,12 @@ export const SHOT_RANGES = {
 export const DRIVE_RANGES = {
   count: { param: "n", min: 1, max: 4 },
   ratio: { param: "gr", min: 0.25, max: 3 },
-  flywheelWeight: { param: "fw", min: 0.25, max: 10 },
+  inertia: { param: "moi", min: 0.5, max: 80 },
   currentLimit: { param: "cl", min: 10, max: 120 },
   compression: { param: "c", min: 0, max: 2.5 },
   rate: { param: "r", min: 1, max: 12 },
   firmness: { param: "bf", min: 1, max: 80 },
-  grip: { param: "mu", min: 0.2, max: 1.6 },
+  durometer: { param: "duro", min: 30, max: 95 },
   wrap: { param: "w", min: 10, max: 180 },
 } as const satisfies Partial<Record<keyof DriveInputs, Range>>;
 

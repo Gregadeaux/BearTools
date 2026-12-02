@@ -381,7 +381,7 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
                   />
                   <Dial
                     label="Roller speed"
-                    hint="Compared with the flywheel's RPM. Equal rim speeds mean no spin."
+                    hint={`Compared with the flywheel's RPM. Its rim moves at ${Math.round(((inputs.rollerRatio * inputs.rollerDiameter) / inputs.wheelDiameter) * 100)}% of the flywheel's rim; at 100% the ball leaves at full rim speed with no spin.`}
                     value={inputs.rollerRatio}
                     onChange={(next) => set("rollerRatio", next)}
                     min={0.25}

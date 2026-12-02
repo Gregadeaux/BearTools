@@ -94,6 +94,8 @@ export function fly(ball: Ball, launch: Launch, goal: Goal): Flight {
   ];
 
   const dt = 0.004;
+  // Twenty seconds: longer than any ball this page allows can stay in the air.
+  const STEPS = 5000;
   let state: State = [
     0,
     launch.height,
@@ -117,7 +119,7 @@ export function fly(ball: Ball, launch: Launch, goal: Goal): Flight {
     entryAngle: Math.atan2(-s[3], s[2]),
   });
 
-  for (let step = 1; step <= 2500; step++) {
+  for (let step = 1; step <= STEPS; step++) {
     const k1 = derivative(state);
     const k2 = derivative(add(state, k1, dt / 2));
     const k3 = derivative(add(state, k2, dt / 2));
@@ -175,7 +177,7 @@ export function fly(ball: Ball, launch: Launch, goal: Goal): Flight {
     state = next;
     if (step % 3 === 0) path.push([state[0], state[1]]);
   }
-  return end("short", -Infinity, 2500 * dt, state);
+  return end("short", -Infinity, STEPS * dt, state);
 }
 
 /** Energy the ball carries as it leaves: moving plus spinning, joules. */

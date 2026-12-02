@@ -35,15 +35,16 @@ Everything is calculated in SI units in `_lib/`; the page converts to inches, fe
 
 **Speed lost per ball** (`_lib/drive.ts`). The friction that speeds the ball up is the same friction that slows the wheel down, so the loss follows from conservation of angular momentum. For a hood this is the same result as Team 449's 2026 paper and the current ReCalc: `ω_after / ω_before = 1 / (1 + m·R²·(1 + k) / (4·I))`, where `k` is 0.4 for a solid ball. The app therefore tells you to **set** the flywheel faster than the shot needs.
 
-**Motors**. The usual DC motor line (torque falls in a straight line from stall to free speed), capped by the current limit, times the motor count, with 90% efficiency. Spin-up and recovery times come from stepping that torque against the flywheel's inertia. The flywheel is treated as a solid disc of the diameter you gave.
+**Motors**. The usual DC motor line (torque falls in a straight line from stall to free speed), capped by the current limit, times the motor count, with 90% efficiency. Spin-up and recovery times come from stepping that torque against the flywheel's inertia. You give the flywheel's moment of inertia directly, in lb·in²: add up everything on the flywheel shaft (the wheels that touch the ball plus any SDS or WCP inertia wheel). A solid disc is `½ × weight × radius²`, so a 2 lb, 4 in wheel is 4 lb·in². Something geared to spin faster or slower than the flywheel counts as its inertia times the speed ratio squared.
 
-**Grip**. The ball is treated as a spring: squeeze force = firmness × compression. Friction available = squeeze × wheel grip. The shot needs enough friction to deliver the ball's whole momentum while it is in contact. "Grip 1.4×" means 40% more than needed.
+**Grip**. The ball is treated as a spring: squeeze force = firmness × compression. Friction available = squeeze × the wheel's friction coefficient, which is guessed from its durometer (below). The shot needs enough friction to deliver the ball's whole momentum while it is in contact. "Grip 1.4×" means 40% more than needed.
 
 ## What to trust, and what not to
 
 - The flight model and the speed-lost-per-ball model are standard physics. The no-slip assumption is not: real shooters slip, and nobody has published a measured figure. Expect to need somewhat more RPM than the app says. Treat the number as a starting point and tune on the robot.
 - **Lift is the least certain part of the flight.** The formula was fitted to baseballs and only measured up to `S ≈ 0.5`; a hooded shot starts near `S = 1`. Smooth balls can even lift the wrong way.
 - **Drag**: teams have measured `Cd` from 0.45 (2017 Fuel) to 0.63 (2026 Fuel) with drop tests. The app uses 0.47.
+- **Durometer to friction is a rule of thumb I made up**, a straight line from 1.3 at 30A to 0.65 at 95A. Nobody publishes friction for FRC wheels on foam. Durometer also changes how the squeeze is shared between wheel and ball, which is not modelled.
 - **Grip is an estimate.** Ball firmness values in the presets are guesses, not measurements. Press your ball on a scale and set "Ball firmness" yourself. Compression's other effects (energy lost squashing the ball, wear, jams) are not modelled.
 - **Motor numbers are ReCalc's** (read December 2026). REV's own pages list much lower stall torque for the NEO (2.6 N·m against 4.2) and NEO Vortex (3.6 against 5.96).
 - The 2020 Power Cell's weight is not in its manual; the preset uses the commonly quoted 5 oz.
