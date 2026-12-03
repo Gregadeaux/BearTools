@@ -1,8 +1,8 @@
 # Deployment
 
-The site is set up to run on [Fly.io](https://fly.io) and to deploy from GitHub. Both are prepared but **not connected yet**: there is no Fly app and no GitHub repository until a maintainer does the steps below.
+The site runs on [Fly.io](https://fly.io) at <https://beartools.fly.dev>, as the Fly app `beartools` in region `iad`. The code is at <https://github.com/Gregadeaux/BearTools>.
 
-> Status: the `Dockerfile` has not been built yet (the machine this was set up on has no Docker). The Next.js build it runs passes locally. Expect to watch the first `fly deploy` closely.
+**Every push to `main` goes live.** Fly is connected to the GitHub repository (set up with Fly Launch in the Fly dashboard) and builds and deploys each new commit on `main` by itself, a few minutes after the push. Fly does not wait for CI, so a commit that fails `npm run verify` is still deployed: run `npm run verify` before merging.
 
 ## What's in the repo
 
@@ -13,7 +13,7 @@ The site is set up to run on [Fly.io](https://fly.io) and to deploy from GitHub.
 | `fly.toml` | The Fly app: region, port 3000, health check, volume at `/data`, machine size |
 | `src/app/api/health/route.ts` | The health check Fly calls |
 | `.github/workflows/ci.yml` | Runs `npm run verify` on every pull request and push to `main` |
-| `.github/workflows/deploy.yml` | Deploys on push to `main`, once enabled |
+| `.github/workflows/deploy.yml` | A second way to deploy, from GitHub Actions. Switched off; see below |
 
 ## How the live site runs
 
@@ -23,7 +23,13 @@ The site is set up to run on [Fly.io](https://fly.io) and to deploy from GitHub.
 - The machine stops when nobody is visiting and starts on the next request (a few seconds). Set `min_machines_running = 1` in `fly.toml` to keep it always on, at a higher cost.
 - **Exactly one machine.** The database is a file on one volume; a second machine would have its own empty database.
 
-## One-time setup
+## Don't let Fly rewrite `fly.toml`
+
+Fly Launch replaces `fly.toml` with its own version and opens a pull request for it. Its version set `internal_port = 8080`, but the `Dockerfile` starts the server on port 3000, so the site answered 503 until the port was put back. If Fly ever offers new files again, check before merging that `internal_port` is still 3000, that `[[mounts]]` still points `beartools_data` at `/data`, and that the health check is still `/api/health`.
+
+## Setting it up again from nothing
+
+This is already done. The steps are here for a new copy of the site, or for deploying by hand with the `fly` command line.
 
 ### 1. GitHub
 
@@ -54,9 +60,11 @@ fly auth login
    fly deploy
    ```
 
-4. Check `https://<app-name>.fly.dev/api/health` returns `{"status":"ok"}`, then open the home page and sign the guestbook to confirm the database works.
+4. Check `https://<app-name>.fly.dev/api/health` returns `{"status":"ok"}`, then open Battery Health and add a battery to confirm the database works. Deploy once more and check the battery is still there: that proves the volume is attached.
 
-### 3. Deploy from GitHub
+### 3. Deploy from GitHub Actions instead of Fly's own connection
+
+Use this only if Fly's GitHub connection is turned off; with both on, every push deploys twice. Its advantage is that it runs `npm run verify` first and does not deploy if that fails.
 
 1. Create a token that can only deploy this app: `fly tokens create deploy`
 2. In GitHub → Settings → Secrets and variables → Actions:
@@ -67,7 +75,9 @@ Until that variable is set, the deploy workflow skips itself, so nothing fails b
 
 ## Day to day
 
-Merge a pull request into `main` → CI verifies → the deploy workflow ships it. To deploy by hand: `fly deploy`.
+Merge a pull request into `main` → Fly builds and deploys it. CI runs `npm run verify` at the same time, but does not hold the deploy back. To deploy by hand: `fly deploy`.
+
+The first request after a quiet spell can take a few seconds, or fail once with a 503, while the machine starts.
 
 | Task | Command |
 | --- | --- |
@@ -87,6 +97,7 @@ Merge a pull request into `main` → CI verifies → the deploy workflow ships i
 
 - Migrations run automatically on start. A broken migration stops the new version from starting; Fly keeps the old version running. Fix it with a new migration.
 - Rolling back a release does not undo a migration.
+- Deleting an app's `_db/schema.ts` and running `npm run db:generate` writes a migration that drops its tables, and their rows are gone from the live site for good on the next deploy.
 - Backups: Fly snapshots volumes daily (`fly volumes snapshots list <volume-id>`). For a copy you control, `fly ssh sftp get /data/beartools.db`.
 - Never run `fly volumes destroy` or `fly apps destroy` unless you intend to delete all data.
 
