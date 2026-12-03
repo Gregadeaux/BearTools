@@ -101,7 +101,7 @@ export async function addCourse(formData: FormData) {
 
 - **Check every input on the server**, even if the form already checks it. Anyone can call a server action with any data.
 - Call `refresh()` after a change so the page shows the new data.
-- To show an error in the form, use `useActionState` as in `src/app/apps/guestbook/_components/entry-form.tsx`.
+- To show an error in the form, return a message from the action and show it, as `src/app/apps/batteries/_actions.ts` and `_components/log-reading-form.tsx` do. That form calls the action from its own `onSubmit`, so what the person typed stays put when the server says no.
 - Update and delete need a `where`: `db.delete(table).where(eq(table.id, id))`, with `eq` from `drizzle-orm`. An update or delete without `where` changes every row.
 
 ## 5. Check it
@@ -114,4 +114,4 @@ export async function addCourse(formData: FormData) {
 
 - Locally the database is the file `data/beartools.db`. It is not in git. Deleting the `data` folder gives you an empty database on the next start.
 - There are no user accounts yet. Anything an app stores is visible to anyone who can open the app. Don't store passwords, personal details or anything private.
-- The full reference app is `src/app/apps/guestbook/`. More background: `docs/database.md`.
+- The full reference app is `src/app/apps/batteries/`. More background: `docs/database.md`.

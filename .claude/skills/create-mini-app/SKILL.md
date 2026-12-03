@@ -41,7 +41,7 @@ src/app/apps/grade-tracker/
 
 ## 4. Build the first page
 
-- Read `src/app/apps/hello/` (no database) or `src/app/apps/guestbook/` (database) and copy the shape.
+- Read `src/app/apps/elevator/` (no database) or `src/app/apps/batteries/` (database) and copy the shape.
 - Put components in `_components/`, helpers in `_lib/`. Folders starting with `_` never become pages.
 - `page.tsx` is a server component. A file needs `"use client"` at the top only if it uses `useState`, `useEffect` or event handlers like `onClick`.
 - For more pages, add folders: `src/app/apps/grade-tracker/settings/page.tsx` is `/apps/grade-tracker/settings`.

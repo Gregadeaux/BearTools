@@ -18,7 +18,7 @@ Your training data is likely out of date for Next.js 16 and does not include ui-
 | Path | What it is | May you edit it? |
 | --- | --- | --- |
 | `src/app/apps/<slug>/` | One mini-app. URL: `/apps/<slug>` | Yes, the app you were asked to work on |
-| `src/app/apps/hello/`, `src/app/apps/guestbook/` | Reference apps (without and with a database) | Read and copy; don't change |
+| `src/app/apps/elevator/`, `src/app/apps/batteries/` | Good apps to learn from (without and with a database) | Read and copy; change only when asked to work on them |
 | `src/components/` | Shared pieces: `DashboardShell` (sidebar and top bar), `AppFrame`, `AppIcon`, `Card` | Only when asked |
 | `src/lib/apps/registry.ts` | The list of all apps | Only through `npm run new:app` |
 | `src/lib/db/` | The shared database connection | Only when asked |
@@ -35,7 +35,7 @@ Your training data is likely out of date for Next.js 16 and does not include ui-
 3. **Create apps with the generator**, not by hand: `npm run new:app -- <slug> [--name "Display Name"] [--db]`.
 4. **Use ui-sdk components for every control** (buttons, inputs, selects, dialogs, tabs, menus...). Don't hand-write a `<button>`, `<input>` or `role=` widget, and don't add another UI library (no shadcn/ui CLI, Radix, MUI, Headless UI).
 5. **Use theme tokens for color**: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-muted`, `border-border`, `bg-primary`, `text-primary-foreground`, `text-destructive`, `rounded-ui`, and the app's own color with `text-accent` and `bg-accent-soft`. Never hard-code colors like `bg-white`, `text-gray-500`, `bg-blue-600` or `#fff`: the theme can then no longer be changed in one place.
-6. **Database tables belong to one app.** Define them in `src/app/apps/<slug>/_db/schema.ts`, and start every table name with the slug and an underscore (`guestbook_entries`). Never read or write another app's tables.
+6. **Database tables belong to one app.** Define them in `src/app/apps/<slug>/_db/schema.ts`, and start every table name with the slug and an underscore (`batteries_readings`). Never read or write another app's tables.
 7. **Database reads go through `getDb()`** from `@/lib/db/client`, in server code only, and the component that reads must be inside `<Suspense>`.
 8. **Ask before adding an npm package.** Say what it is for and what the alternative without it would be.
 9. **Never commit secrets.** No keys or passwords in code. Local values go in `.env.local` (ignored by git); document new variable names in `.env.example`.

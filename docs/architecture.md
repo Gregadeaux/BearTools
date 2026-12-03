@@ -15,7 +15,7 @@ BearTools is a single Next.js application. Inside it live many **mini-apps** tha
 │    src/lib/db/                       database connection and migrations              │
 │                                                                                      │
 │  Mini-apps (independent, change often)                                               │
-│    src/app/apps/hello/        src/app/apps/guestbook/        src/app/apps/<yours>/   │
+│    src/app/apps/elevator/     src/app/apps/batteries/        src/app/apps/<yours>/   │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```

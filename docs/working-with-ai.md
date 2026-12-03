@@ -9,7 +9,7 @@ This project is built to be worked on with AI coding agents, and to teach how to
 | `AGENTS.md` | The rules, commands and definition of done. Most tools load it automatically |
 | `.agents/skills/` | Step-by-step guides for common jobs, loaded when relevant |
 | `docs/` | Background and reasons |
-| `src/app/apps/hello`, `guestbook` | Working examples to copy |
+| `src/app/apps/elevator`, `batteries` | Working examples to copy |
 | `npm run verify` | A way for the agent to check itself |
 | Docs inside `node_modules` | Accurate, version-matched docs for Next.js and ui-sdk |
 
@@ -37,7 +37,7 @@ Habits that pay off:
 
 - **Small steps.** Ask for one feature, check it, commit, then ask for the next. Big requests produce big diffs you can't review.
 - **Plan first for anything non-trivial.** *"Before writing code, tell me your plan and which files you'll touch."* Correcting a plan is cheap.
-- **Point at examples.** *"Do it the way guestbook does."*
+- **Point at examples.** *"Do it the way batteries does."*
 - **Give the real error.** Paste the full message, not "it doesn't work".
 - **Start a fresh conversation** when the agent goes in circles. Long conversations degrade.
 

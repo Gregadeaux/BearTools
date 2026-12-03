@@ -52,7 +52,7 @@ for (const slug of slugs) {
 
   for (const file of REQUIRED) {
     if (!existsSync(path.join(dir, file))) {
-      fail(where, `Missing ${file}.`, `Create it. Copy the one in src/app/apps/hello.`);
+      fail(where, `Missing ${file}.`, `Create it. Copy the one in src/app/apps/elevator.`);
     }
   }
 

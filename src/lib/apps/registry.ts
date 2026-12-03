@@ -1,6 +1,4 @@
 import type { AppManifest } from "./types";
-import guestbook from "@/app/apps/guestbook/manifest";
-import hello from "@/app/apps/hello/manifest";
 import elevator from "@/app/apps/elevator/manifest";
 import batteries from "@/app/apps/batteries/manifest";
 import shot from "@/app/apps/shot/manifest";
@@ -10,8 +8,6 @@ import shot from "@/app/apps/shot/manifest";
  * `npm run new:app` adds a line here; `npm run check:apps` fails if a folder is missing.
  */
 export const apps: AppManifest[] = [
-  hello,
-  guestbook,
   elevator,
   batteries,
   shot,

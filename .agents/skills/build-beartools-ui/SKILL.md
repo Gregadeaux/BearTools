@@ -73,8 +73,9 @@ Open the page with `npm run dev`. Check it narrow and wide, and using only the k
 
 ## Examples to copy
 
-- A form with state: `src/app/apps/hello/_components/greeter.tsx`
-- A form that saves to the server and shows an error: `src/app/apps/guestbook/_components/entry-form.tsx`
+- Sliders and choices with state, nothing saved: `src/app/apps/elevator/_components/calculator.tsx`
+- A form that saves to the server and shows an error: `src/app/apps/batteries/_components/log-reading-form.tsx`
+- A dialog with a form in it: `src/app/apps/batteries/_components/add-battery-dialog.tsx`
 - Stat tiles and a grid of cards with accent chips: `src/app/page.tsx`
 
 For anything deeper (building a component ui-sdk doesn't ship, testing, making a page usable by agents), follow the `ui-sdk` skill.

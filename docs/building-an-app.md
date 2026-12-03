@@ -62,7 +62,7 @@ Link between pages with `Link` from `next/link`.
 
 ## 5. Save data (if you need to)
 
-If the app must remember things, see [database.md](database.md). In short: create `_db/schema.ts`, run `npm run db:generate`, read with `getDb()` inside `<Suspense>`, write with a server action. `src/app/apps/guestbook/` shows all of it.
+If the app must remember things, see [database.md](database.md). In short: create `_db/schema.ts`, run `npm run db:generate`, read with `getDb()` inside `<Suspense>`, write with a server action. `src/app/apps/batteries/` shows all of it.
 
 ## 6. Finish
 
