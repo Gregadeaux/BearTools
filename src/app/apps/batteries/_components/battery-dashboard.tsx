@@ -114,7 +114,7 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
           selected={selected}
           anyFishy={batteries.some((battery) => battery.fishy)}
         />
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid gap-6 xl:grid-cols-2 2xl:grid-cols-3">
           {(Object.keys(METRICS) as Metric[]).map((metric) => (
             <figure key={metric} className="flex flex-col gap-2">
               <figcaption className="text-sm font-medium">
@@ -140,13 +140,14 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
           <h2 className="text-lg font-medium">Batteries</h2>
           <AddBatteryDialog />
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-sm">
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-muted-foreground">
                 <th className="py-2 pr-4 font-normal">Battery</th>
                 <th className="py-2 pr-4 text-right font-normal">Resistance</th>
                 <th className="py-2 pr-4 text-right font-normal">Voltage</th>
+                <th className="py-2 pr-4 text-right font-normal">Charge</th>
                 <th className="py-2 pr-4 font-normal">Last tested</th>
                 <th className="py-2 font-normal">
                   <span className="sr-only">Fishy</span>
@@ -201,6 +202,9 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
                     <td className="py-2 pr-4 text-right tabular-nums">
                       {latest ? formatValue("voltage", latest.voltage) : "–"}
                     </td>
+                    <td className="py-2 pr-4 text-right tabular-nums">
+                      {latest ? formatValue("charge", latest.charge) : "–"}
+                    </td>
                     <td
                       className="py-2 pr-4 text-muted-foreground"
                       suppressHydrationWarning
@@ -226,63 +230,72 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
           {selected.readings.length === 0 ? (
             <p className="text-sm text-muted-foreground">No readings yet.</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-2 pr-4 font-normal">When</th>
-                  <th className="py-2 pr-4 text-right font-normal">
-                    Resistance
-                  </th>
-                  <th className="py-2 pr-4 text-right font-normal">Voltage</th>
-                  <th className="py-2 font-normal">
-                    <span className="sr-only">Delete</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...selected.readings].reverse().map((reading) => (
-                  <tr
-                    key={reading.id}
-                    className="border-b border-border last:border-0"
-                  >
-                    <td className="py-2 pr-4" suppressHydrationWarning>
-                      {formatDayAndTime(reading.measuredAt)}
-                    </td>
-                    <td className="py-2 pr-4 text-right tabular-nums">
-                      {formatValue("resistance", reading.resistance)}
-                    </td>
-                    <td className="py-2 pr-4 text-right tabular-nums">
-                      {formatValue("voltage", reading.voltage)}
-                    </td>
-                    <td className="py-2 text-right">
-                      <AlertDialog>
-                        <AlertDialogTrigger>Delete</AlertDialogTrigger>
-                        <AlertDialogBackdrop />
-                        <AlertDialogContent className="text-left">
-                          <AlertDialogTitle>
-                            Delete this reading?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            It will be removed from {batteryLabel(selected)}
-                            &apos;s history for everyone. This cannot be undone.
-                          </AlertDialogDescription>
-                          <div className="flex justify-end gap-2">
-                            <AlertDialogClose>Cancel</AlertDialogClose>
-                            <AlertDialogClose
-                              value="confirm"
-                              data-variant="destructive"
-                              action={() => deleteReading(reading.id)}
-                            >
-                              Delete
-                            </AlertDialogClose>
-                          </div>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </td>
+            <div className="relative overflow-x-auto">
+              <table className="w-full min-w-[30rem] text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-muted-foreground">
+                    <th className="py-2 pr-4 font-normal">When</th>
+                    <th className="py-2 pr-4 text-right font-normal">
+                      Resistance
+                    </th>
+                    <th className="py-2 pr-4 text-right font-normal">
+                      Voltage
+                    </th>
+                    <th className="py-2 pr-4 text-right font-normal">Charge</th>
+                    <th className="py-2 font-normal">
+                      <span className="sr-only">Delete</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {[...selected.readings].reverse().map((reading) => (
+                    <tr
+                      key={reading.id}
+                      className="border-b border-border last:border-0"
+                    >
+                      <td className="py-2 pr-4" suppressHydrationWarning>
+                        {formatDayAndTime(reading.measuredAt)}
+                      </td>
+                      <td className="py-2 pr-4 text-right tabular-nums">
+                        {formatValue("resistance", reading.resistance)}
+                      </td>
+                      <td className="py-2 pr-4 text-right tabular-nums">
+                        {formatValue("voltage", reading.voltage)}
+                      </td>
+                      <td className="py-2 pr-4 text-right tabular-nums">
+                        {formatValue("charge", reading.charge)}
+                      </td>
+                      <td className="py-2 text-right">
+                        <AlertDialog>
+                          <AlertDialogTrigger>Delete</AlertDialogTrigger>
+                          <AlertDialogBackdrop />
+                          <AlertDialogContent className="text-left">
+                            <AlertDialogTitle>
+                              Delete this reading?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              It will be removed from {batteryLabel(selected)}
+                              &apos;s history for everyone. This cannot be
+                              undone.
+                            </AlertDialogDescription>
+                            <div className="flex justify-end gap-2">
+                              <AlertDialogClose>Cancel</AlertDialogClose>
+                              <AlertDialogClose
+                                value="confirm"
+                                data-variant="destructive"
+                                action={() => deleteReading(reading.id)}
+                              >
+                                Delete
+                              </AlertDialogClose>
+                            </div>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
       ) : null}

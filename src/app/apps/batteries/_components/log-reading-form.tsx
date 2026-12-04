@@ -21,7 +21,7 @@ import { LIMITS, type Battery, type FormState } from "../_lib/types";
 
 const initialState: FormState = { error: null, ok: false };
 
-/** One row: pick the battery, type the two numbers off the Battery Beak, log. */
+/** One row: pick the battery, type the three numbers off the Battery Beak, log. */
 export function LogReadingForm({
   batteries,
   selectedId,
@@ -47,8 +47,8 @@ export function LogReadingForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-        <Field name="batteryId">
+      <div className="grid items-end gap-4 sm:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <Field name="batteryId" className="sm:col-span-3 lg:col-span-1">
           <FieldLabel>Battery</FieldLabel>
           <Select
             key={selectedId ?? "none"}
@@ -102,7 +102,24 @@ export function LogReadingForm({
             </NumberInputGroup>
           </NumberInput>
         </Field>
-        <Button type="submit" data-variant="solid" disabled={pending}>
+        <Field name="charge">
+          <FieldLabel>Charge (%)</FieldLabel>
+          <NumberInput {...LIMITS.charge} step={1} required>
+            <NumberInputGroup className="w-full">
+              <NumberInputControl
+                className="min-w-0 flex-1"
+                placeholder="100"
+                inputMode="numeric"
+              />
+            </NumberInputGroup>
+          </NumberInput>
+        </Field>
+        <Button
+          type="submit"
+          data-variant="solid"
+          disabled={pending}
+          className="sm:col-span-3 sm:justify-self-end lg:col-span-1"
+        >
           Log reading
         </Button>
       </div>

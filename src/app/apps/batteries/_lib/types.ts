@@ -7,6 +7,8 @@ export type Reading = {
   resistance: number;
   /** Volts. */
   voltage: number;
+  /** Percent. Null for readings logged before charge was recorded. */
+  charge: number | null;
   measuredAt: number;
 };
 
@@ -34,4 +36,6 @@ export const RESISTANCE_LIMIT = 0.02;
 export const LIMITS = {
   resistance: { min: 0.001, max: 0.2 },
   voltage: { min: 5, max: 16 },
+  // The Beak can show more than 100% on a battery fresh off the charger.
+  charge: { min: 0, max: 150 },
 } as const;

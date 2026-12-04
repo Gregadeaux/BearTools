@@ -58,18 +58,20 @@ export function TrendChart({
 }) {
   const [hovered, setHovered] = useState<Point | null>(null);
 
+  // Older readings have no charge; they are simply left off that chart.
   const all = batteries.flatMap((battery) =>
-    battery.readings.map((reading) => ({
-      battery,
-      time: reading.measuredAt,
-      value: reading[metric],
-    })),
+    battery.readings.flatMap((reading) => {
+      const value = reading[metric];
+      return value === null
+        ? []
+        : [{ battery, time: reading.measuredAt, value }];
+    }),
   );
 
   if (all.length === 0) {
     return (
       <p className="flex h-40 items-center justify-center text-sm text-muted-foreground">
-        No readings yet.
+        {metric === "charge" ? "No charge readings yet." : "No readings yet."}
       </p>
     );
   }

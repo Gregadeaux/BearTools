@@ -1,0 +1,1 @@
+ALTER TABLE `batteries_readings` ADD `charge` real;

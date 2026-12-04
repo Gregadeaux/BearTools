@@ -40,6 +40,7 @@ export async function loadBatteries(): Promise<Battery[]> {
       batteryId: reading.batteryId,
       resistance: reading.resistance,
       voltage: reading.voltage,
+      charge: reading.charge,
       measuredAt: reading.measuredAt.getTime(),
     });
   }

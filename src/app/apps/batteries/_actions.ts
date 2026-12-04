@@ -52,6 +52,9 @@ export async function logReading(
   const batteryId = wholeNumber(formData.get("batteryId"));
   const resistance = Number(formData.get("resistance"));
   const voltage = Number(formData.get("voltage"));
+  // Number("") is 0, which would pass as a flat battery.
+  const chargeText = String(formData.get("charge") ?? "").trim();
+  const charge = chargeText === "" ? NaN : Number(chargeText);
 
   if (batteryId === null) return fail("Choose a battery.");
   if (!(
@@ -67,6 +70,12 @@ export async function logReading(
     );
   }
 
+  if (!(charge >= LIMITS.charge.min && charge <= LIMITS.charge.max)) {
+    return fail(
+      `Enter the charge in percent, between ${LIMITS.charge.min} and ${LIMITS.charge.max}.`,
+    );
+  }
+
   const db = await getDb();
   const battery = await db
     .select({ id: batteriesBatteries.id })
@@ -74,7 +83,9 @@ export async function logReading(
     .where(eq(batteriesBatteries.id, batteryId));
   if (battery.length === 0) return fail("That battery no longer exists.");
 
-  await db.insert(batteriesReadings).values({ batteryId, resistance, voltage });
+  await db
+    .insert(batteriesReadings)
+    .values({ batteryId, resistance, voltage, charge });
   refresh();
   return done;
 }

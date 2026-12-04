@@ -1,4 +1,4 @@
-export type Metric = "resistance" | "voltage";
+export type Metric = "resistance" | "voltage" | "charge";
 
 export const METRICS: Record<
   Metric,
@@ -6,11 +6,14 @@ export const METRICS: Record<
 > = {
   resistance: { title: "Internal resistance", unit: "Ω", digits: 3 },
   voltage: { title: "Open-load voltage", unit: "V", digits: 2 },
+  charge: { title: "Charge", unit: "%", digits: 0 },
 };
 
-export function formatValue(metric: Metric, value: number) {
+/** "0.015 Ω", "12.80 V", "95%". A dash when the reading has no such number. */
+export function formatValue(metric: Metric, value: number | null) {
+  if (value === null) return "–";
   const { unit, digits } = METRICS[metric];
-  return `${value.toFixed(digits)} ${unit}`;
+  return `${value.toFixed(digits)}${unit === "%" ? "" : " "}${unit}`;
 }
 
 const day = new Intl.DateTimeFormat("en-US", {

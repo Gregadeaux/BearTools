@@ -42,6 +42,8 @@ export const batteriesReadings = sqliteTable("batteries_readings", {
   resistance: real("resistance").notNull(),
   /** Open-load (no load) voltage in volts. */
   voltage: real("voltage").notNull(),
+  /** Charge in percent, as the Battery Beak shows it. Empty for readings logged before this was recorded. */
+  charge: real("charge"),
   measuredAt: integer("measured_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
