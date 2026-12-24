@@ -1,9 +1,9 @@
 import "server-only";
 
-import { stat } from "node:fs/promises";
 import { fileLink } from "./access";
-import { cadPath, loadCatalog, notesFor } from "./catalog";
+import { loadCatalog, notesFor } from "./catalog";
 import { search, type Match } from "./search";
+import { fileSize } from "./storage";
 import type { Part } from "./types";
 import { VENDOR_NAMES } from "./vendors";
 
@@ -74,9 +74,9 @@ async function describe(request: Request, part: Part) {
   const { notes } = await loadCatalog();
   const files = await Promise.all(
     part.files.map(async ({ file, label, warning }) => {
-      const found = await stat(/* turbopackIgnore: true */ cadPath(file)).catch(() => null);
-      return found
-        ? { label, bytes: found.size, url: fileLink(request, file), ...(warning && { warning }) }
+      const bytes = await fileSize(`cad/${file}`);
+      return bytes !== null
+        ? { label, bytes, url: fileLink(request, file), ...(warning && { warning }) }
         : { label, unavailable: "This CAD file is missing from the server." };
     }),
   );
