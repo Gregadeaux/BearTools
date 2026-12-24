@@ -22,6 +22,8 @@ export function words(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[″”“"]/g, " ")
+    .replace(/(\d)\s*in(?:ch|ches)?\b/g, "$1 ")
+    .replace(/(\d)[\s-]*(?:°|deg(?:rees?)?\b)/g, "$1deg ")
     .replace(/(\d+)(?:\s+|\s*-\s*)(\d+)\/(\d+)/g, (_, whole, top, bottom) =>
       decimal(Number(whole) + Number(top) / Number(bottom)),
     )
@@ -98,7 +100,8 @@ export function search(parts: Part[], request: string): SearchResult {
     .map((part): Match => {
       const vendor = VENDORS.find(({ name }) => name === part.vendor)?.aliases ?? [];
       const name = new Set(
-        words([part.name, ...part.aliases, part.category, part.vendor, ...vendor].join(" ")),
+        // How many come in a pack says nothing about the part's size.
+        words([part.name.replace(/\d+[\s-]*pack\b/i, ""), ...part.aliases, part.category, part.vendor, ...vendor].join(" ")),
       );
       const specs = new Set(words(part.specs.map((spec) => spec.value).join(" ")));
       const matched: string[] = [];
@@ -111,7 +114,8 @@ export function search(parts: Part[], request: string): SearchResult {
         score += points;
         (points > 0 ? matched : missing).push(word);
       }
-      return { part, matched, missing, score };
+      // Between equal matches, the plainer name wins: a motor before a bundle with that motor.
+      return { part, matched, missing, score: score + 1 / (1 + words(part.name).length) };
     })
     .filter((match) => match.matched.length > 0)
     .sort((a, b) => a.missing.length - b.missing.length || b.score - a.score);

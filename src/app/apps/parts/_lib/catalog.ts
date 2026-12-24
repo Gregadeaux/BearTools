@@ -24,7 +24,6 @@ function check({ parts, notes }: Catalog) {
   const problems: string[] = [];
   const numbers = new Set<string>();
   const spellings = new Set<string>();
-  const files = new Set<string>();
   const families = new Set(parts.flatMap((part) => part.families));
   const assemblies = new Set(parts.flatMap((part) => part.assemblies));
 
@@ -42,8 +41,6 @@ function check({ parts, notes }: Catalog) {
       if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file)) {
         problems.push(`${part.number} has an unsafe file name: ${file}`);
       }
-      if (files.has(file)) problems.push(`${file} is used twice`);
-      files.add(file);
     }
   }
   for (const note of notes) {

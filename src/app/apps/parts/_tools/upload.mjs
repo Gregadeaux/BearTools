@@ -15,7 +15,7 @@ const root = process.env.PARTS_DIR || "./data/parts";
 
 // Only files the catalog names are sent: planning notes and half-finished imports stay here.
 const catalog = JSON.parse(readFileSync(path.join(root, "catalog.json"), "utf8"));
-const names = catalog.parts.flatMap((part) => part.files.map(({ file }) => file));
+const names = [...new Set(catalog.parts.flatMap((part) => part.files.map(({ file }) => file)))];
 const present = new Set(readdirSync(path.join(root, "cad")));
 const missing = names.filter((name) => !present.has(name));
 if (missing.length > 0) {
