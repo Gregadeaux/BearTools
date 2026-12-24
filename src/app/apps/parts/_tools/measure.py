@@ -13,7 +13,7 @@ import os
 import sys
 
 IN = 25.4
-LIMIT = 240  # seconds for one file
+LIMIT = 600  # seconds for one file
 
 
 def measure(path):
