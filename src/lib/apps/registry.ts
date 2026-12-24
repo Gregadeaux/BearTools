@@ -12,6 +12,17 @@ export const apps: AppManifest[] = [
   batteries,
   shot,
   // new-app:insert (keep this line; the generator adds apps above it)
+  {
+    slug: "robots",
+    href: "/robots",
+    name: "Robot Archive",
+    description:
+      "The top 100 FRC robots of each season since 2016: CAD, code, technical binders, autos and what teams used. Needs the team password.",
+    accent: "green",
+    status: "live",
+    usesDatabase: false,
+    authors: ["BearTools maintainers"],
+  },
 ];
 
 export function visibleApps(): AppManifest[] {

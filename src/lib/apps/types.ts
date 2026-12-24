@@ -12,6 +12,8 @@ export type AppAccent = (typeof APP_ACCENTS)[number];
 export type AppManifest = {
   /** Folder name under src/app/apps and the URL: /apps/<slug>. Lowercase letters, digits and hyphens. */
   slug: string;
+  /** Only for an app that runs on another server: its address on this site. It then has no folder under src/app/apps. */
+  href?: string;
   /** Shown in the sidebar, on the overview page and at the top of the app. */
   name: string;
   /** One sentence saying what the app does. */
