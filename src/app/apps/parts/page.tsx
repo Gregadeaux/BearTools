@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/card";
 
 const EXAMPLES = ["WCP-0940", "kraken x60", "1.125 hex bearing", "60 tooth 20dp gear"];
@@ -28,7 +29,8 @@ export default function Page() {
           the key.
         </p>
         <p className="text-sm text-muted-foreground">
-          Advice marked “draft” has not been checked by a mentor yet.
+          Advice marked “draft” has not been checked by a mentor yet.{" "}
+          <Link href="/apps/parts/review">Mentors: review advice</Link>
         </p>
       </Card>
     </div>

@@ -7,6 +7,6 @@ export default defineApp({
     "Gives Claude real vendor parts by number or description: CAD, dimensions and advice.",
   accent: "violet",
   status: "draft",
-  usesDatabase: false,
+  usesDatabase: true,
   authors: ["BearTools maintainers"],
 });

@@ -46,11 +46,23 @@ claude.ai connectors take only an address, so there the key goes at the end: `ht
 
 Downloads still go through this app, so people never see the bucket.
 
+## Approve advice
+
+Mentors read and approve advice at `/apps/parts/review`. Claude then says "approved by" with their name. Changing a note's text, its source or what it applies to makes it a draft again. Approvals are in the site's database, not in `catalog.json`, so uploading the catalog keeps them.
+
+Each mentor has their own review key, which is what puts the right name on an approval. Make one key per mentor with `openssl rand -hex 32` and list them all, separated by commas:
+
+```bash
+fly secrets set PARTS_REVIEWERS="Ada=FIRST_KEY,Grace=SECOND_KEY" -a beartools
+```
+
+This replaces the whole list, so include everyone each time. Leaving someone out signs them out; what they approved stays approved. Never reuse `PARTS_KEY`: Claude has it, so it is refused here. To try the page locally, put `PARTS_REVIEWERS` in `.env.local`.
+
 ## Add a part
 
 1. Check that the vendor allows it, then put its STEP file in `cad/`. Letters, digits, dots, hyphens and underscores only.
 2. Add it to `parts` in `catalog.json`. If another vendor sells the same item, put that number in `otherNumbers` instead of adding it twice. Say where each value came from, and write `unknown` rather than leaving a gap or guessing.
-3. Add advice to `notes`, for one part, a family (all 20DP gears) or an assembly. Use your own words and link the source. `approvedBy` stays `null` until a mentor has checked it.
+3. Add advice to `notes`, for one part, a family (all 20DP gears) or an assembly. Use your own words and link the source. It is a draft until a mentor approves it on the review page.
 
 Upload it, and the live site picks it up within a minute. A mistake in it (a duplicate number, advice for a part that doesn't exist, a missing source) stops the library and is written to the server log.
 
@@ -58,6 +70,7 @@ Upload it, and the live site picks it up within a minute. A mistake in it (a dup
 
 - `manifest.ts`: name, description and status.
 - `page.tsx`: the public page that explains the library.
+- `review/page.tsx`: where mentors approve advice.
 - `mcp/[[...key]]/route.ts`: the MCP endpoint.
 - `files/[file]/route.ts`: STEP downloads through temporary links.
 - `_lib/types.ts`: the format of `catalog.json`.
@@ -71,4 +84,8 @@ Upload it, and the live site picks it up within a minute. A mistake in it (a dup
 - `_tools/collect-rev.mjs`: collects REV Robotics' FRC parts, slowly, as their site asks. Run `pages`, then `files`.
 - `_tools/measure.py`: measures every STEP file (needs Python with build123d).
 - `_tools/build-rev.mjs`: turns those into catalog entries. Run it last, then upload.
+- `_lib/reviewer.ts`: who may approve advice, and their sign-in.
+- `_lib/approvals.ts`: reads approvals from the database.
+- `_actions.ts`: sign in, sign out, approve, withdraw.
+- `_db/schema.ts`: the approvals table.
 - `_lib/access.ts`: the key and the temporary links.

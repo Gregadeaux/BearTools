@@ -10,7 +10,7 @@ function secret(): string | null {
   return key.length >= 32 ? key : null;
 }
 
-function same(a: string, b: string): boolean {
+export function same(a: string, b: string): boolean {
   const hash = (text: string) => createHash("sha256").update(text).digest();
   return timingSafeEqual(hash(a), hash(b));
 }

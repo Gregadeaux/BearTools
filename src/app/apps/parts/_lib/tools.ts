@@ -1,6 +1,7 @@
 import "server-only";
 
 import { fileLink } from "./access";
+import { loadApprovals } from "./approvals";
 import { loadCatalog, notesFor } from "./catalog";
 import { search, type Match } from "./search";
 import { fileSize } from "./storage";
@@ -71,7 +72,8 @@ const summary = ({ part, missing }: Match) => ({
 });
 
 async function describe(request: Request, part: Part) {
-  const { notes } = await loadCatalog();
+  const notes = notesFor(part, (await loadCatalog()).notes);
+  const approvals = await loadApprovals(notes);
   const files = await Promise.all(
     part.files.map(async ({ file, label, warning }) => {
       const bytes = await fileSize(`cad/${file}`);
@@ -88,12 +90,21 @@ async function describe(request: Request, part: Part) {
     category: part.category,
     specs: part.specs,
     mounting: part.mounting,
-    advice: notesFor(part, notes).map(({ id, level, key, approvedBy, ...note }) => ({
-      id,
-      appliesTo: `${level}: ${key}`,
-      status: approvedBy ? `approved by ${approvedBy}` : "draft, not reviewed by a mentor",
-      ...note,
-    })),
+    advice: notes.map((note) => {
+      const approval = approvals.get(note.id);
+      return {
+        id: note.id,
+        appliesTo: `${note.level}: ${note.key}`,
+        status: approval?.current
+          ? `approved by ${approval.reviewer}`
+          : "draft, not reviewed by a mentor",
+        text: note.text,
+        sourceType: note.sourceType,
+        sourceUrl: note.sourceUrl,
+        confidence: note.confidence,
+        lastChecked: note.lastChecked,
+      };
+    }),
     files,
     filesNote: "Links work for 30 minutes. Call get_part again for new ones.",
     links: part.links,
