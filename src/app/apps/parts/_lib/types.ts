@@ -37,6 +37,7 @@ export type Part = {
   links: { label: string; url: string }[];
 };
 
+/** Advice. Approvals are not kept here but in the database: see approvals.ts. */
 export type Note = {
   id: string;
   /** "part" uses a part number as its key; the others use a family or assembly name. */
@@ -46,8 +47,6 @@ export type Note = {
   sourceType: "vendor" | "guide" | "forum" | "mentor" | "reasoned";
   sourceUrl?: string;
   confidence: "high" | "medium" | "low";
-  /** The mentor who approved it, or null while it is only a draft. */
-  approvedBy: string | null;
   lastChecked: string;
 };
 
