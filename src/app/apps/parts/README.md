@@ -18,7 +18,7 @@ data/parts/
 
 | Tool | What it does |
 | --- | --- |
-| `search_parts` | Finds parts by number or description: `WCP-0940`, `kraken x60`, `1.125 hex bearing`. Fractions work. |
+| `search_parts` | Finds parts by number or description: `WCP-0940`, `kraken x60`, `1.125 hex bearing`. Fractions work, and it can be limited to one vendor. |
 | `get_part` | Everything about one part, with STEP links that work for 30 minutes. A description works if it fits exactly one part; otherwise it answers with the candidates instead of guessing. |
 
 ## Run it
@@ -37,8 +37,8 @@ On Fly (maintainers): set the key with `fly secrets set PARTS_KEY=...` and copy 
 
 ## Add a part
 
-1. Put its STEP file in `cad/`. Letters, digits, dots, hyphens and underscores only.
-2. Add it to `parts` in `catalog.json`. Say where each value came from, and write `unknown` rather than leaving a gap or guessing.
+1. Check that the vendor allows it, then put its STEP file in `cad/`. Letters, digits, dots, hyphens and underscores only.
+2. Add it to `parts` in `catalog.json`. If another vendor sells the same item, put that number in `otherNumbers` instead of adding it twice. Say where each value came from, and write `unknown` rather than leaving a gap or guessing.
 3. Add advice to `notes`, for one part, a family (all 20DP gears) or an assembly. Use your own words and link the source. `approvedBy` stays `null` until a mentor has checked it.
 
 The catalog is read on every request, so no restart is needed. A mistake in it (a duplicate number, advice for a part that doesn't exist, a missing source) stops the library and is written to the server log.
@@ -51,6 +51,7 @@ The catalog is read on every request, so no restart is needed. A mistake in it (
 - `files/[file]/route.ts`: STEP downloads through temporary links.
 - `_lib/types.ts`: the format of `catalog.json`.
 - `_lib/catalog.ts`: reads and checks the catalog.
+- `_lib/vendors.ts`: the vendors we take parts from. Add a new vendor here first.
 - `_lib/search.ts`: search by number or description.
 - `_lib/tools.ts`: the two tools.
 - `_lib/access.ts`: the key and the temporary links.
