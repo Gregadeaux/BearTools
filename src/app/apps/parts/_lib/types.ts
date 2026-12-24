@@ -19,7 +19,10 @@ export type PartFile = {
 
 export type Part = {
   number: string;
+  /** A name from vendors.ts. */
   vendor: string;
+  /** The same item under another number, such as a REV motor that AndyMark resells. */
+  otherNumbers?: string[];
   name: string;
   category: string;
   /** Other things people call it. Used by search. */

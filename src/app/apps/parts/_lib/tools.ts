@@ -5,6 +5,7 @@ import { fileLink } from "./access";
 import { cadPath, loadCatalog, notesFor } from "./catalog";
 import { search, type Match } from "./search";
 import type { Part } from "./types";
+import { VENDOR_NAMES } from "./vendors";
 
 const query = {
   type: "string",
@@ -17,11 +18,16 @@ export const TOOLS = [
     name: "search_parts",
     title: "Search parts",
     description:
-      'Find real vendor (COTS) parts for an FRC robot by part number or description, such as "WCP-0940", "kraken x60" or "1.125 hex bearing". Sizes are in inches unless marked mm; fractions work. Returns part numbers to pass to get_part. If a result lists missing words, it is not a full match: check before using it.',
+      'Find real vendor (COTS) parts for an FRC robot by part number or description, such as "WCP-0940", "REV-21-1650", "kraken x60" or "1.125 hex bearing". Sizes are in inches unless marked mm; fractions work. Returns part numbers to pass to get_part. If a result lists missing words, it is not a full match: check before using it.',
     inputSchema: {
       type: "object",
       properties: {
         query: { ...query, description: "Part number, name or description." },
+        vendor: {
+          type: "string",
+          enum: VENDOR_NAMES,
+          description: "Only this vendor's parts. Leave out to compare vendors.",
+        },
       },
       required: ["query"],
       additionalProperties: false,
@@ -78,6 +84,7 @@ async function describe(request: Request, part: Part) {
     number: part.number,
     name: part.name,
     vendor: part.vendor,
+    ...(part.otherNumbers && { otherNumbers: part.otherNumbers }),
     category: part.category,
     specs: part.specs,
     mounting: part.mounting,
@@ -97,7 +104,13 @@ export async function callTool(request: Request, name: string, args: unknown) {
   const { parts } = await loadCatalog();
 
   if (name === "search_parts") {
-    const { kind, matches } = search(parts, text(args, "query"));
+    const wanted = text(args, "query");
+    const vendor = (args as { vendor?: unknown }).vendor;
+    if (vendor !== undefined && !VENDOR_NAMES.includes(vendor as string)) {
+      throw new ToolError(`"vendor" must be one of: ${VENDOR_NAMES.join(", ")}.`);
+    }
+    const from = vendor === undefined ? parts : parts.filter((part) => part.vendor === vendor);
+    const { kind, matches } = search(from, wanted);
     return {
       match: kind,
       results: matches.slice(0, 10).map(summary),

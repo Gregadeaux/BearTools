@@ -1,8 +1,9 @@
 import type { Part } from "./types";
+import { VENDORS } from "./vendors";
 
 /** Words that carry no meaning in a parts search. */
 const IGNORED = new Set(
-  "a an the of for with and or in inch inches part parts wcp dp id od x by to".split(" "),
+  "a an the of for with and or in inch inches part parts dp id od x by to".split(" "),
 );
 const SAME: Record<string, string> = {
   dia: "diameter",
@@ -36,19 +37,27 @@ export function words(text: string): string[] {
     .filter((word) => word && !IGNORED.has(word));
 }
 
-/** "WCP-0940", "wcp 940" and "0940" all name the same part. */
-function sameNumber(part: Part, query: string): boolean {
-  const parse = (text: string) => /^([a-z]+)?[\s_-]*0*(\d+)$/i.exec(text.trim());
-  const wanted = parse(query);
-  const actual = parse(part.number);
-  if (!wanted || !actual) return part.number.toLowerCase() === query.trim().toLowerCase();
-  return (
-    wanted[2] === actual[2] &&
-    // Bare digits must be written like a part number, so "60" never means WCP-0060.
-    (wanted[1]
-      ? wanted[1].toLowerCase() === actual[1]?.toLowerCase()
-      : query.trim().length >= 3)
-  );
+const PREFIXES = VENDORS.map((vendor) => vendor.prefix).join("|");
+/** A part number inside a longer request, such as "the REV-21-1650 motor". */
+const NUMBER_INSIDE = new RegExp(`(?<![\\w-])(?:${PREFIXES})-\\d[\\da-z]*(?:[-_]\\d[\\da-z]*)*(?![\\w-])`, "gi");
+/** A request that is only a part number, however it is spaced: "wcp 940", "rev 21 1650". */
+const NUMBER_ONLY = new RegExp(`^(?:${PREFIXES})(?:[\\s_-]*\\d+)+[a-z]?$`, "i");
+
+/** One spelling for a part number: no separators or leading zeros. "WCP-0940" is "wcp 940". */
+export function plainNumber(text: string): string {
+  return (text.toLowerCase().match(/[a-z]+|\d+/g) ?? [])
+    .map((piece) => piece.replace(/^0+(?=\d)/, ""))
+    .join(" ");
+}
+
+/** Part numbers in the request, or null when it is a description. */
+function numbersIn(query: string): string[] | null {
+  const inside = query.match(NUMBER_INSIDE);
+  if (inside) return inside;
+  // "rev 550" is how people say NEO 550, so a spaced number needs at least 4 digits.
+  const digits = query.replace(/\D/g, "").length;
+  if (NUMBER_ONLY.test(query) && (digits >= 4 || /^[a-z]+[_-]?\d/i.test(query))) return [query];
+  return null;
 }
 
 export type Match = { part: Part; matched: string[]; missing: string[]; score: number };
@@ -59,24 +68,38 @@ export type SearchResult = {
   matches: Match[];
 };
 
-export function search(parts: Part[], query: string): SearchResult {
-  const byNumber = parts.filter((part) => sameNumber(part, query));
-  if (byNumber.length > 0) {
-    return {
-      kind: "number",
-      matches: byNumber.map((part) => ({ part, matched: [query], missing: [], score: 1 })),
-    };
+export function search(parts: Part[], request: string): SearchResult {
+  const query = request.trim();
+  const byNumber = (same: (number: string) => boolean): SearchResult => ({
+    kind: "number",
+    matches: parts
+      .filter((part) => [part.number, ...(part.otherNumbers ?? [])].map(plainNumber).some(same))
+      .map((part) => ({ part, matched: [query], missing: [], score: 1 })),
+  });
+
+  const none: SearchResult = { kind: "none", matches: [] };
+  const numbers = numbersIn(query)?.map(plainNumber);
+  if (numbers) {
+    // A part number we don't have must not turn into some other part.
+    const found = byNumber((number) => numbers.includes(number));
+    return found.matches.length > 0 ? found : none;
+  }
+  // Digits alone ("0940", "21-1650") can name a part from any vendor. Short ones are sizes.
+  if (/^\d+(-\d+)*$/.test(query) && query.length >= 3) {
+    const wanted = plainNumber(query);
+    const found = byNumber((number) => number.replace(/^[a-z]+ /, "") === wanted);
+    if (found.matches.length > 0) return found;
   }
 
-  // A part number we don't have must not turn into some other part.
   const wanted = [...new Set(words(query))];
-  if (/^wcp[\s_-]*\d+$/i.test(query.trim()) || wanted.length === 0) {
-    return { kind: "none", matches: [] };
-  }
+  if (wanted.length === 0) return none;
 
   const matches = parts
     .map((part): Match => {
-      const name = new Set(words([part.name, ...part.aliases, part.category].join(" ")));
+      const vendor = VENDORS.find(({ name }) => name === part.vendor)?.aliases ?? [];
+      const name = new Set(
+        words([part.name, ...part.aliases, part.category, part.vendor, ...vendor].join(" ")),
+      );
       const specs = new Set(words(part.specs.map((spec) => spec.value).join(" ")));
       const matched: string[] = [];
       const missing: string[] = [];
