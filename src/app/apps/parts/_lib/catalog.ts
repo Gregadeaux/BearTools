@@ -1,28 +1,21 @@
 import "server-only";
 
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { plainNumber } from "./search";
+import { openFile } from "./storage";
 import type { Catalog, Note, Part } from "./types";
 import { VENDOR_NAMES } from "./vendors";
 
-/** The private folder: catalog.json and cad/. Never in git, because the repository is public. */
-export function partsDir(): string {
-  return (
-    process.env.PARTS_DIR ||
-    (process.env.NODE_ENV === "production" ? "/data/parts" : "./data/parts")
-  );
-}
+const KEEP_MS = 60_000;
+let kept: { catalog: Catalog; until: number } | undefined;
 
-export function cadPath(file: string): string {
-  return path.join(/* turbopackIgnore: true */ partsDir(), "cad", file);
-}
-
-/** Read on every request, so a new catalog is live as soon as it is copied into place. */
+/** Read again after a minute, so a new catalog goes live soon after it is uploaded. */
 export async function loadCatalog(): Promise<Catalog> {
-  const file = path.join(/* turbopackIgnore: true */ partsDir(), "catalog.json");
-  const catalog = JSON.parse(await readFile(file, "utf8")) as Catalog;
+  if (kept && kept.until > Date.now()) return kept.catalog;
+  const file = await openFile("catalog.json");
+  if (!file) throw new Error("catalog.json is missing");
+  const catalog = (await new Response(file.body).json()) as Catalog;
   check(catalog);
+  kept = { catalog, until: Date.now() + KEEP_MS };
   return catalog;
 }
 

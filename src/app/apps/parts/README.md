@@ -4,7 +4,7 @@ Gives Claude real vendor parts while it designs: dimensions, mounting points, ad
 
 ## The repository is public; the library is not
 
-Only code is in git. The catalog, the advice and the vendors' CAD files live in a private folder that git ignores: `data/parts` on your computer, `/data/parts` on Fly (or wherever `PARTS_DIR` points).
+Only code is in git. On your computer, the catalog, the advice and the vendors' CAD files live in `data/parts`, which git ignores. The live site reads them from a private storage bucket. With no bucket set up, it reads the folder `PARTS_DIR` points at instead (`/data/parts` on Fly).
 
 ```text
 data/parts/
@@ -33,7 +33,18 @@ data/parts/
 
 claude.ai connectors take only an address, so there the key goes at the end: `https://beartools.fly.dev/apps/parts/mcp/YOUR_KEY`. Treat that address like a password. Addresses can end up in logs, so replace the key if it leaks.
 
-On Fly (maintainers): set the key with `fly secrets set PARTS_KEY=...` and copy the folder to `/data/parts` with `fly ssh sftp shell`.
+## Set up the live site (maintainers)
+
+1. `fly secrets set PARTS_KEY=...`, with a new key from `openssl rand -hex 32`.
+2. `fly storage create -a beartools` makes a private Tigris bucket and gives the app its settings. Keep it private: don't pass `--public`.
+3. It prints those settings once. Copy the lines for `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` into a file named `.env.bucket` (git ignores it). Not into `.env.local`, or your local site would read the live library.
+4. Upload the library, now and after every change:
+
+   ```bash
+   node --env-file=.env.bucket src/app/apps/parts/_tools/upload.mjs
+   ```
+
+Downloads still go through this app, so people never see the bucket.
 
 ## Add a part
 
@@ -41,7 +52,7 @@ On Fly (maintainers): set the key with `fly secrets set PARTS_KEY=...` and copy 
 2. Add it to `parts` in `catalog.json`. If another vendor sells the same item, put that number in `otherNumbers` instead of adding it twice. Say where each value came from, and write `unknown` rather than leaving a gap or guessing.
 3. Add advice to `notes`, for one part, a family (all 20DP gears) or an assembly. Use your own words and link the source. `approvedBy` stays `null` until a mentor has checked it.
 
-The catalog is read on every request, so no restart is needed. A mistake in it (a duplicate number, advice for a part that doesn't exist, a missing source) stops the library and is written to the server log.
+Upload it, and the live site picks it up within a minute. A mistake in it (a duplicate number, advice for a part that doesn't exist, a missing source) stops the library and is written to the server log.
 
 ## Files
 
@@ -54,4 +65,8 @@ The catalog is read on every request, so no restart is needed. A mistake in it (
 - `_lib/vendors.ts`: the vendors we take parts from. Add a new vendor here first.
 - `_lib/search.ts`: search by number or description.
 - `_lib/tools.ts`: the two tools.
+- `_lib/storage.ts`: reads files from the bucket, or from the local folder.
+- `_lib/s3.ts`: signs requests to the bucket.
+- `_tools/upload.mjs`: copies the library to the bucket.
+- `_tools/collect-rev.mjs`: collects REV Robotics' FRC parts, slowly, as their site asks.
 - `_lib/access.ts`: the key and the temporary links.

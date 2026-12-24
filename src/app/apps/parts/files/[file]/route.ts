@@ -1,8 +1,6 @@
-import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
-import { Readable } from "node:stream";
 import { isLinkValid } from "../../_lib/access";
-import { cadPath, loadCatalog } from "../../_lib/catalog";
+import { loadCatalog } from "../../_lib/catalog";
+import { openFile } from "../../_lib/storage";
 
 export async function GET(
   request: Request,
@@ -18,13 +16,10 @@ export async function GET(
   // Only files the catalog lists, so a link can never reach anything else on the disk.
   const { parts } = await loadCatalog();
   const listed = parts.some((part) => part.files.some((entry) => entry.file === file));
-  const found = listed
-    ? await stat(/* turbopackIgnore: true */ cadPath(file)).catch(() => null)
-    : null;
+  const found = listed ? await openFile(`cad/${file}`) : null;
   if (!found) return new Response("No such file.\n", { status: 404 });
 
-  const stream = createReadStream(/* turbopackIgnore: true */ cadPath(file));
-  return new Response(Readable.toWeb(stream) as ReadableStream, {
+  return new Response(found.body, {
     headers: {
       "Content-Type": "model/step",
       "Content-Length": String(found.size),
