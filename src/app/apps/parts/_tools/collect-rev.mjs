@@ -26,6 +26,8 @@ const START = [
   "electronics/control-system",
   "electronics/sensors-indicators",
 ];
+/** Pages worth having that no category lists any more. */
+const ALSO = { "rev-21-1650": "motion/motors-servos" }; // NEO V1.1
 const DELAY = 10_000;
 
 const root = process.env.PARTS_DIR || "./data/parts";
@@ -74,9 +76,11 @@ const plain = (html) =>
 
 /** The links in a piece of a page that matter to us. */
 function linksIn(html) {
-  const urls = [...html.matchAll(/href="([^"]+)"/g)].map((match) =>
-    new URL(match[1].replaceAll("&amp;", "&").trim(), SITE).href,
-  );
+  // Some buttons open their file with a script, and some links use the store's internal address.
+  const urls = [...html.matchAll(/(?:href="|window\.open\(')([^"']+)/g)]
+    .map((match) => match[1].replaceAll("&amp;", "&").trim())
+    .filter((url) => URL.canParse(url, SITE))
+    .map((url) => new URL(url, SITE).href.replace(/^https:\/\/store-\w+\.mybigcommerce\.com\//, `${SITE}/`));
   return {
     step: [...new Set(urls.filter((url) => /revrobotics\.com\/.*\.(step|stp|zip)$/i.test(url)))],
     drawing: urls.find((url) => /-DR[^/]*\.pdf$/i.test(url)) ?? null,
@@ -88,13 +92,24 @@ const NUMBER = /REV-\d{2}-\d{4}(?:-[A-Z0-9]+)*/i;
 
 function partsOn(html, url, category) {
   const title = plain(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "");
-  const rows = [...html.matchAll(/<tr[\s\S]*?<\/tr>/g)]
-    .map(([row]) => ({ cells: [...row.matchAll(/<td[\s\S]*?<\/td>/g)].map(([cell]) => plain(cell)), row }))
-    .filter(({ cells, row }) => cells.length >= 2 && NUMBER.test(cells[0]) && linksIn(row).step.length);
+  // Tables of options have a CAD column. Lists of what's in a kit don't, and aren't parts here.
+  const rows = [...html.matchAll(/<table[\s\S]*?<\/table>/g)]
+    .filter(([table]) => /CAD|\.STEP|PITCH LENGTH/i.test(table))
+    .flatMap(([table]) => {
+      const found = [...table.matchAll(/<tr[\s\S]*?<\/tr>/g)].map(([row]) => ({
+        cells: [...row.matchAll(/<t[dh][\s\S]*?<\/t[dh]>/g)].map(([cell]) => plain(cell)),
+        row,
+      }));
+      return found.map((row) => ({ ...row, head: found[0].cells }));
+    })
+    .filter(({ cells }) => cells.length >= 2 && NUMBER.test(cells[0]));
   if (rows.length > 0) {
-    return rows.map(({ cells, row }) => ({
+    return rows.map(({ cells, head, row }) => ({
       number: NUMBER.exec(cells[0])[0].toUpperCase(),
-      name: cells[1],
+      name: /NAME/i.test(head[1]) ? cells[1] : `${title} - ${cells[1]} ${head[1].toLowerCase()}`,
+      columns: Object.fromEntries(
+        head.map((name, i) => [name, cells[i]]).filter(([name, value]) => value && !/SKU|NAME|CAD/i.test(name)),
+      ),
       page: url,
       title,
       category,
@@ -126,6 +141,7 @@ async function pages() {
     }
     console.log(`${category}: ${products.size} products so far`);
   }
+  for (const [slug, category] of Object.entries(ALSO)) products.set(`${SITE}/${slug}/`, category);
   const parts = [];
   for (const [url, category] of products) parts.push(...partsOn(await page(url), url, category));
   writeFileSync(path.join(work, "index.json"), JSON.stringify(parts, null, 2));

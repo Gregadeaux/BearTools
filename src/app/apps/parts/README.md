@@ -68,5 +68,7 @@ Upload it, and the live site picks it up within a minute. A mistake in it (a dup
 - `_lib/storage.ts`: reads files from the bucket, or from the local folder.
 - `_lib/s3.ts`: signs requests to the bucket.
 - `_tools/upload.mjs`: copies the library to the bucket.
-- `_tools/collect-rev.mjs`: collects REV Robotics' FRC parts, slowly, as their site asks.
+- `_tools/collect-rev.mjs`: collects REV Robotics' FRC parts, slowly, as their site asks. Run `pages`, then `files`.
+- `_tools/measure.py`: measures every STEP file (needs Python with build123d).
+- `_tools/build-rev.mjs`: turns those into catalog entries. Run it last, then upload.
 - `_lib/access.ts`: the key and the temporary links.
