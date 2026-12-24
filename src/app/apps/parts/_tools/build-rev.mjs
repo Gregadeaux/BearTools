@@ -189,9 +189,12 @@ for (const part of parts) {
   const alone = !part.unnamed && parts.filter(({ page }) => page === part.page).length === 1;
   const kind = category(part);
   const files = [];
-  for (const url of part.step) {
-    const file = decodeURIComponent(url.split("/").pop()).replace(/[^A-Za-z0-9._-]+/g, "-");
-    if (/\.zip$/i.test(file)) continue;
+  const names = part.step
+    .map((url) => decodeURIComponent(url.split("/").pop()).replace(/[^A-Za-z0-9._-]+/g, "-"))
+    .filter((file) => !/\.zip$/i.test(file));
+  // Parts without a CAD link of their own may have come out of one of REV's zips.
+  if (names.length === 0 && existsSync(path.join(root, "cad", `${base(number)}.STEP`))) names.push(`${base(number)}.STEP`);
+  for (const file of names) {
     if (!existsSync(path.join(root, "cad", file))) {
       report.missing.push(file);
       continue;
@@ -200,7 +203,7 @@ for (const part of parts) {
     if (!found || found.error) report.unreadable.push(`${file}: ${found?.error ?? "not measured"}`);
     files.push({
       file,
-      label: part.step.length > 1 ? `STEP: ${file.replace(/\.\w+$/, "")}` : "STEP",
+      label: names.length > 1 ? `STEP: ${file.replace(/\.\w+$/, "")}` : "STEP",
       ...(!found || found.error
         ? { warning: "Not checked: our CAD library could not read this file." }
         : !found.valid && { warning: "Loads, but the CAD library reports invalid geometry. It may need repair before cutting or joining." }),
