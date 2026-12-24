@@ -4,7 +4,8 @@
 // REV lets education programs use its material non-commercially (CC BY-NC-SA 4.0):
 // https://www.revrobotics.com/ip-policy/. Its robots.txt asks for 10 seconds between
 // requests, so this is slow on purpose. Stop it and start it again at any time.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const SITE = "https://www.revrobotics.com";
@@ -80,7 +81,9 @@ function linksIn(html) {
   const urls = [...html.matchAll(/(?:href="|window\.open\(')([^"']+)/g)]
     .map((match) => match[1].replaceAll("&amp;", "&").trim())
     .filter((url) => URL.canParse(url, SITE))
-    .map((url) => new URL(url, SITE).href.replace(/^https:\/\/store-\w+\.mybigcommerce\.com\//, `${SITE}/`));
+    .map((url) => new URL(url, SITE).href.replace(/^https:\/\/store-\w+\.mybigcommerce\.com\//, `${SITE}/`))
+    // Two links on REV's site have a stray "#" in front of the file name.
+    .map((url) => url.replace("/content/cad/#", "/content/cad/"));
   return {
     step: [...new Set(urls.filter((url) => /revrobotics\.com\/.*\.(step|stp|zip)$/i.test(url)))],
     drawing: urls.find((url) => /-DR[^/]*\.pdf$/i.test(url)) ?? null,
@@ -166,6 +169,10 @@ async function files() {
     writeFileSync(`${file}.part`, Buffer.from(await response.arrayBuffer()));
     renameSync(`${file}.part`, file);
     if (count % 20 === 0) console.log(`${count} of ${wanted.length}`);
+  }
+  // Some parts' CAD only comes inside a zip, named by part number.
+  for (const zip of readdirSync(cad).filter((name) => /\.zip$/i.test(name))) {
+    execFileSync("unzip", ["-n", "-q", "-j", path.join(cad, zip), "*REV-*.STEP", "-d", cad]);
   }
   console.log(`Done: ${wanted.length} files`);
 }
