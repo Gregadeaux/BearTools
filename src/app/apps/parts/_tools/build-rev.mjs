@@ -159,6 +159,15 @@ function mounting(file, many) {
   return specs;
 }
 
+/** REV often links the CAD of an assembly, or of a related part, on a part's own page. */
+function borrowed(file, number) {
+  if (file.toUpperCase().includes(base(number)) || /wheel-\d+in-/i.test(file)) return null;
+  const other = /^REV-\d{2}-\d{4}/i.exec(file)?.[0].toUpperCase();
+  const name = other && index.find((part) => part.number && base(part.number) === other)?.name;
+  const what = name ? `${other} (${name})` : file.replace(/\.\w+$/, "");
+  return `REV links this file on the part's page, but it is named for ${what}. It may show a different part or a whole assembly, not ${number} alone. Look at it before using it as this part.`;
+}
+
 // Pages without part numbers in the text still name them in their CAD files.
 const listed = new Set(index.map((part) => part.number && base(part.number)));
 const parts = index.flatMap((part) => {
@@ -194,6 +203,7 @@ for (const part of parts) {
     .filter((file) => !/\.zip$/i.test(file));
   // Parts without a CAD link of their own may have come out of one of REV's zips.
   if (names.length === 0 && existsSync(path.join(root, "cad", `${base(number)}.STEP`))) names.push(`${base(number)}.STEP`);
+  names.sort((a, b) => Boolean(borrowed(a, number)) - Boolean(borrowed(b, number)));
   for (const file of names) {
     if (!existsSync(path.join(root, "cad", file))) {
       report.missing.push(file);
@@ -201,12 +211,15 @@ for (const part of parts) {
     }
     const found = measured[file];
     if (!found || found.error) report.unreadable.push(`${file}: ${found?.error ?? "not measured"}`);
+    const warnings = [
+      borrowed(file, number),
+      (!found || found.error) && "Not checked: our CAD library could not read this file in the time allowed.",
+      found?.valid === false && "Loads, but the CAD library reports invalid geometry. It may need repair before cutting or joining.",
+    ].filter(Boolean);
     files.push({
       file,
       label: names.length > 1 ? `STEP: ${file.replace(/\.\w+$/, "")}` : "STEP",
-      ...(!found || found.error
-        ? { warning: "Not checked: our CAD library could not read this file." }
-        : !found.valid && { warning: "Loads, but the CAD library reports invalid geometry. It may need repair before cutting or joining." }),
+      ...(warnings.length > 0 && { warning: warnings.join(" ") }),
     });
   }
   specs.push(...calculated(part, kind));
@@ -232,7 +245,7 @@ for (const part of parts) {
       ...(/^MAXTube - /.test(part.name) ? ["box tube", "tubing"] : []),
     ],
     specs,
-    mounting: files.flatMap(({ file }) => mounting(file, files.length > 1)),
+    mounting: files.flatMap(({ file }) => mounting(file, files.length > 1 || borrowed(file, number))),
     families: families(`${part.name} ${part.title}`, kind),
     assemblies: [],
     files,

@@ -22,7 +22,8 @@ async function fromBucket(method: "GET" | "HEAD", name: string): Promise<Respons
   if (!bucket) return undefined;
   const response = await s3(bucket, method, `parts/${name}`);
   if (response.ok) return response;
-  await response.body?.cancel();
+  // Read to the end, not cancelled: cancelling can wait forever under Next's own fetch.
+  await response.arrayBuffer();
   if (response.status === 404) return null;
   throw new Error(`Storage answered ${response.status} for ${name}`);
 }

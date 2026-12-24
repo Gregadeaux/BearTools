@@ -40,8 +40,8 @@ export function words(text: string): string[] {
 }
 
 const PREFIXES = VENDORS.map((vendor) => vendor.prefix).join("|");
-/** A part number inside a longer request, such as "the REV-21-1650 motor". */
-const NUMBER_INSIDE = new RegExp(`(?<![\\w-])(?:${PREFIXES})-\\d[\\da-z]*(?:[-_]\\d[\\da-z]*)*(?![\\w-])`, "gi");
+/** A part number inside a longer request, such as "the REV-21-1650 motor". Packs end in "-PK4", refurbished parts in "-RFB". */
+const NUMBER_INSIDE = new RegExp(`(?<![\\w-])(?:${PREFIXES})-\\d[\\da-z]*(?:[-_](?:\\d|pk?\\d|rfb)[\\da-z]*)*(?![\\w-])`, "gi");
 /** A request that is only a part number, however it is spaced: "wcp 940", "rev 21 1650". */
 const NUMBER_ONLY = new RegExp(`^(?:${PREFIXES})(?:[\\s_-]*\\d+)+[a-z]?$`, "i");
 
@@ -80,6 +80,8 @@ export function search(parts: Part[], request: string): SearchResult {
   });
 
   const none: SearchResult = { kind: "none", matches: [] };
+  const exact = byNumber((number) => number === plainNumber(query));
+  if (exact.matches.length > 0) return exact;
   const numbers = numbersIn(query)?.map(plainNumber);
   if (numbers) {
     // A part number we don't have must not turn into some other part.
