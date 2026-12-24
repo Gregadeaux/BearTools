@@ -2,6 +2,7 @@ import type { AppManifest } from "./types";
 import elevator from "@/app/apps/elevator/manifest";
 import batteries from "@/app/apps/batteries/manifest";
 import shot from "@/app/apps/shot/manifest";
+import parts from "@/app/apps/parts/manifest";
 
 /**
  * Every mini-app, in the order the sidebar and overview show them.
@@ -11,6 +12,7 @@ export const apps: AppManifest[] = [
   elevator,
   batteries,
   shot,
+  parts,
   // new-app:insert (keep this line; the generator adds apps above it)
   {
     slug: "robots",

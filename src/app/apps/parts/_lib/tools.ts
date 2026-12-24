@@ -1,0 +1,124 @@
+import "server-only";
+
+import { stat } from "node:fs/promises";
+import { fileLink } from "./access";
+import { cadPath, loadCatalog, notesFor } from "./catalog";
+import { search, type Match } from "./search";
+import type { Part } from "./types";
+
+const query = {
+  type: "string",
+  minLength: 1,
+  maxLength: 200,
+};
+
+export const TOOLS = [
+  {
+    name: "search_parts",
+    title: "Search parts",
+    description:
+      'Find real vendor (COTS) parts for an FRC robot by part number or description, such as "WCP-0940", "kraken x60" or "1.125 hex bearing". Sizes are in inches unless marked mm; fractions work. Returns part numbers to pass to get_part. If a result lists missing words, it is not a full match: check before using it.',
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { ...query, description: "Part number, name or description." },
+      },
+      required: ["query"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "get_part",
+    title: "Get part",
+    description:
+      "Get one part: dimensions, where it mounts in the CAD file's own axes, advice on using it, and temporary download links for its STEP files. Use this instead of modelling a vendor part from memory. Accepts a part number, or a description that fits exactly one part. Each value says whether it came from the vendor, was measured from CAD, or is unknown; never fill in an unknown yourself.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        part: { ...query, description: "Part number (best) or an unambiguous description." },
+      },
+      required: ["part"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+];
+
+/** A problem the caller can fix, such as a part that isn't in the library. */
+export class ToolError extends Error {}
+
+function text(args: unknown, name: string): string {
+  const value = (args as Record<string, unknown> | undefined)?.[name];
+  if (typeof value !== "string" || !value.trim() || value.length > 200) {
+    throw new ToolError(`"${name}" must be text of 1 to 200 characters.`);
+  }
+  return value.trim();
+}
+
+const summary = ({ part, missing }: Match) => ({
+  number: part.number,
+  name: part.name,
+  vendor: part.vendor,
+  category: part.category,
+  ...(missing.length > 0 && { missingWords: missing }),
+});
+
+async function describe(request: Request, part: Part) {
+  const { notes } = await loadCatalog();
+  const files = await Promise.all(
+    part.files.map(async ({ file, label, warning }) => {
+      const found = await stat(/* turbopackIgnore: true */ cadPath(file)).catch(() => null);
+      return found
+        ? { label, bytes: found.size, url: fileLink(request, file), ...(warning && { warning }) }
+        : { label, unavailable: "This CAD file is missing from the server." };
+    }),
+  );
+  return {
+    number: part.number,
+    name: part.name,
+    vendor: part.vendor,
+    category: part.category,
+    specs: part.specs,
+    mounting: part.mounting,
+    advice: notesFor(part, notes).map(({ id, level, key, approvedBy, ...note }) => ({
+      id,
+      appliesTo: `${level}: ${key}`,
+      status: approvedBy ? `approved by ${approvedBy}` : "draft, not reviewed by a mentor",
+      ...note,
+    })),
+    files,
+    filesNote: "Links work for 30 minutes. Call get_part again for new ones.",
+    links: part.links,
+  };
+}
+
+export async function callTool(request: Request, name: string, args: unknown) {
+  const { parts } = await loadCatalog();
+
+  if (name === "search_parts") {
+    const { kind, matches } = search(parts, text(args, "query"));
+    return {
+      match: kind,
+      results: matches.slice(0, 10).map(summary),
+      ...(matches.length > 10 && { more: matches.length - 10 }),
+      ...(kind === "none" && {
+        note: `Nothing in the library matches. It holds ${parts.length} parts so far; do not substitute a remembered part number.`,
+      }),
+    };
+  }
+
+  if (name === "get_part") {
+    const wanted = text(args, "part");
+    const { kind, matches } = search(parts, wanted);
+    if (matches.length === 1 && (kind === "number" || kind === "all")) {
+      return describe(request, matches[0].part);
+    }
+    if (matches.length === 0) throw new ToolError(`No part in the library matches "${wanted}".`);
+    throw new ToolError(
+      `"${wanted}" does not identify one part. Call get_part with one of these numbers: ${JSON.stringify(matches.slice(0, 10).map(summary))}`,
+    );
+  }
+
+  return null;
+}
