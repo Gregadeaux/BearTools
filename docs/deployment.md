@@ -89,7 +89,18 @@ The first request after a quiet spell can take a few seconds, or fail once with 
 
 ## The robot archive at /robots
 
-`/robots` is a separate Fly app, `beartools-robots`, with its own code, private storage and team password. `next.config.ts` passes every address under `/robots` on to it, so it looks like part of this site. BearTools holds none of its files, and a problem in one does not stop the other. To use another address, for example while testing, set `ROBOT_ARCHIVE_URL` when building.
+`/robots` is a separate Fly app, `beartools-robots`, with its own code and private storage. `src/proxy.ts` checks that the visitor is an approved member and passes every address under `/robots` on to it, so it looks like part of this site. BearTools holds none of its files, and a problem in one does not stop the other.
+
+The archive answers only requests that carry the secret `ROBOT_ARCHIVE_KEY`, 32 characters or more. Set the same value on both apps. If they differ, `/robots` shows a page saying that the archive opens through BearTools. `ROBOT_ARCHIVE_URL` changes the archive's address, for example while testing.
+
+## Sign-in
+
+Nobody sees anything without an approved account. People sign in with Google through the Supabase project of [BearParts](https://bearparts.fly.dev), so both sites share one list of people. An admin approves people, changes roles and takes access away on BearParts' Users page. Taking access away reaches BearTools within a minute.
+
+- `src/proxy.ts` runs before every page, file and server action, and lists the few open addresses.
+- Every server action also starts with `await requireMember()`.
+- In Supabase, under Authentication → URL Configuration → Redirect URLs, `https://beartools.fly.dev/auth/callback` must be listed. Without it, people land on BearParts after signing in.
+- `npm run dev` needs no sign-in. Set `AUTH_IN_DEV=1` to work on sign-in itself, and add `http://localhost:3000/auth/callback` to the redirect URLs.
 
 ## Secrets and settings
 

@@ -53,7 +53,7 @@ With Next.js Cache Components, pages are prepared ahead of time during the build
 - Table names start with the app's slug: `grade_tracker_courses`. Checked by `npm run check:apps`.
 - An app reads and writes only its own tables.
 - Database code runs on the server only: server components, server actions (`"use server"`), route handlers.
-- Check all input in server actions.
+- Start every server action with `await requireMember();` from `@/lib/auth/server`, and check all input in it.
 - Updates and deletes always have a `where`.
 - There are no user accounts yet, so nothing private goes in the database.
 

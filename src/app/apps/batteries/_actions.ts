@@ -2,11 +2,12 @@
 
 import { and, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
+import { requireMember } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/client";
 import { batteriesBatteries, batteriesReadings } from "./_db/schema";
 import { LIMITS, type FormState } from "./_lib/types";
 
-// Anyone can call these with any data, so each one checks its input again.
+// Any member can call these with any data, so each one checks who is asking and checks its input again.
 
 const fail = (error: string): FormState => ({ error, ok: false });
 const done: FormState = { error: null, ok: true };
@@ -20,6 +21,7 @@ export async function addBattery(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  await requireMember();
   const name = String(formData.get("name") ?? "").trim();
   const year = wholeNumber(formData.get("year"));
   const nextYear = new Date().getFullYear() + 1;
@@ -49,6 +51,7 @@ export async function logReading(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  await requireMember();
   const batteryId = wholeNumber(formData.get("batteryId"));
   const resistance = Number(formData.get("resistance"));
   const voltage = Number(formData.get("voltage"));
@@ -95,6 +98,7 @@ export async function setFishy(
   fishy: boolean,
   note: string,
 ): Promise<void> {
+  await requireMember();
   if (!Number.isInteger(batteryId)) return;
   const trimmed = String(note).trim().slice(0, 200);
 
@@ -111,6 +115,7 @@ export async function setFishy(
 }
 
 export async function deleteReading(readingId: number): Promise<void> {
+  await requireMember();
   if (!Number.isInteger(readingId)) return;
   const db = await getDb();
   await db.delete(batteriesReadings).where(eq(batteriesReadings.id, readingId));

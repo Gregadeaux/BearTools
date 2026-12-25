@@ -75,7 +75,7 @@ Why SQLite: nothing to install for students, and one small Fly.io machine with a
 
 These are deliberate gaps. Talk to a maintainer before adding any of them.
 
-- **Sign-in and users.** Every app is public, and so is its data.
+- **Knowing who someone is inside an app.** Every page needs an approved account (`src/proxy.ts`, see `docs/deployment.md`), but apps don't get the person's name or role yet.
 - **Automated tests.** There is no test runner yet.
 - **File uploads, email, background jobs.**
 
