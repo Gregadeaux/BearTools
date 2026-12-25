@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { AppManifest } from "@/lib/apps/types";
 import { AppIcon } from "./app-icon";
+import { AppLink } from "./app-link";
 
 const linkClass =
   "flex items-center gap-2.5 rounded-ui px-2 py-1.5 text-sm no-underline transition-colors";
@@ -81,8 +82,8 @@ export function SidebarNav({
             const current = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <li key={app.slug} data-accent={app.accent}>
-                <Link
-                  href={href}
+                <AppLink
+                  app={app}
                   onClick={onNavigate}
                   aria-current={current ? "page" : undefined}
                   className={`${linkClass} ${current ? currentClass : idleClass}`}
@@ -94,7 +95,7 @@ export function SidebarNav({
                       Draft
                     </span>
                   ) : null}
-                </Link>
+                </AppLink>
               </li>
             );
           })}

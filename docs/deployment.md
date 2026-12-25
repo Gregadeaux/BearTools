@@ -87,6 +87,10 @@ The first request after a quiet spell can take a few seconds, or fail once with 
 | Open a shell on the machine | `fly ssh console` |
 | Set a secret | `fly secrets set NAME=value` |
 
+## The robot archive at /robots
+
+`/robots` is a separate Fly app, `beartools-robots`, with its own code, private storage and team password. `next.config.ts` passes every address under `/robots` on to it, so it looks like part of this site. BearTools holds none of its files, and a problem in one does not stop the other. To use another address, for example while testing, set `ROBOT_ARCHIVE_URL` when building.
+
 ## Secrets and settings
 
 - Non-secret settings go in the `[env]` section of `fly.toml`.

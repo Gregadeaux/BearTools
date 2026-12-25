@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AppIcon } from "@/components/app-icon";
+import { AppLink } from "@/components/app-link";
 import { Card } from "@/components/card";
 import { visibleApps } from "@/lib/apps/registry";
 
@@ -41,8 +41,8 @@ export default function Home() {
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {apps.map((app) => (
             <li key={app.slug} data-accent={app.accent}>
-              <Link
-                href={`/apps/${app.slug}`}
+              <AppLink
+                app={app}
                 className="group block h-full rounded-ui no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <Card className="flex h-full flex-col gap-4 transition-colors group-hover:border-accent">
@@ -66,7 +66,7 @@ export default function Home() {
                     ) : null}
                   </div>
                 </Card>
-              </Link>
+              </AppLink>
             </li>
           ))}
         </ul>
