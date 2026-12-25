@@ -86,10 +86,12 @@ Don't call `getDb()` in a file that has `"use client"`. The database only exists
 "use server";
 
 import { refresh } from "next/cache";
+import { requireMember } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/client";
 import { gradeTrackerCourses } from "./_db/schema";
 
 export async function addCourse(formData: FormData) {
+  await requireMember();
   const title = String(formData.get("title") ?? "").trim();
   if (!title || title.length > 100) return;
 
@@ -99,6 +101,7 @@ export async function addCourse(formData: FormData) {
 }
 ```
 
+- **Start with `await requireMember();`** from `@/lib/auth/server`, so only approved members can run it.
 - **Check every input on the server**, even if the form already checks it. Anyone can call a server action with any data.
 - Call `refresh()` after a change so the page shows the new data.
 - To show an error in the form, return a message from the action and show it, as `src/app/apps/batteries/_actions.ts` and `_components/log-reading-form.tsx` do. That form calls the action from its own `onSubmit`, so what the person typed stays put when the server says no.

@@ -17,7 +17,7 @@ export const apps: AppManifest[] = [
     href: "/robots",
     name: "Robot Archive",
     description:
-      "The top 100 FRC robots of each season since 2016: CAD, code, technical binders, autos and what teams used. Needs the team password.",
+      "The top 100 FRC robots of each season since 2016: CAD, code, technical binders, autos and what teams used.",
     accent: "green",
     status: "live",
     usesDatabase: false,
@@ -28,7 +28,7 @@ export const apps: AppManifest[] = [
     href: "https://bearparts.fly.dev",
     name: "BearParts",
     description:
-      "The machine shop's part queue: upload a DXF, see how to machine it, then claim and finish parts. Has its own sign-in.",
+      "The machine shop's part queue: upload a DXF, see how to machine it, then claim and finish parts.",
     accent: "amber",
     status: "live",
     usesDatabase: false,

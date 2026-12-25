@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { AppManifest } from "@/lib/apps/types";
 import { AppIcon } from "./app-icon";
 import { AppLink } from "./app-link";
+import { SignOutButton } from "./sign-out-button";
 
 const linkClass =
   "flex items-center gap-2.5 rounded-ui px-2 py-1.5 text-sm no-underline transition-colors";
@@ -79,7 +80,8 @@ export function SidebarNav({
         <ul className="flex flex-col gap-0.5">
           {apps.map((app) => {
             const href = `/apps/${app.slug}`;
-            const current = pathname === href || pathname.startsWith(`${href}/`);
+            const current =
+              pathname === href || pathname.startsWith(`${href}/`);
             return (
               <li key={app.slug} data-accent={app.accent}>
                 <AppLink
@@ -101,6 +103,8 @@ export function SidebarNav({
           })}
         </ul>
       </div>
+
+      <SignOutButton />
     </nav>
   );
 }

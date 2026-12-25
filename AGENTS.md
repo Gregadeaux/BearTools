@@ -36,7 +36,7 @@ Your training data is likely out of date for Next.js 16 and does not include ui-
 4. **Use ui-sdk components for every control** (buttons, inputs, selects, dialogs, tabs, menus...). Don't hand-write a `<button>`, `<input>` or `role=` widget, and don't add another UI library (no shadcn/ui CLI, Radix, MUI, Headless UI).
 5. **Use theme tokens for color**: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-muted`, `border-border`, `bg-primary`, `text-primary-foreground`, `text-destructive`, `rounded-ui`, and the app's own color with `text-accent` and `bg-accent-soft`. Never hard-code colors like `bg-white`, `text-gray-500`, `bg-blue-600` or `#fff`: the theme can then no longer be changed in one place.
 6. **Database tables belong to one app.** Define them in `src/app/apps/<slug>/_db/schema.ts`, and start every table name with the slug and an underscore (`batteries_readings`). Never read or write another app's tables.
-7. **Database reads go through `getDb()`** from `@/lib/db/client`, in server code only, and the component that reads must be inside `<Suspense>`.
+7. **Database reads go through `getDb()`** from `@/lib/db/client`, in server code only, and the component that reads must be inside `<Suspense>`. Every server action starts with `await requireMember();` from `@/lib/auth/server`.
 8. **Ask before adding an npm package.** Say what it is for and what the alternative without it would be.
 9. **Never commit secrets.** No keys or passwords in code. Local values go in `.env.local` (ignored by git); document new variable names in `.env.example`.
 10. **Don't delete or rewrite other people's work**, and don't run `git push --force`, `git reset --hard` or `fly` commands unless the person explicitly asked.
