@@ -23,6 +23,17 @@ export const apps: AppManifest[] = [
     usesDatabase: false,
     authors: ["BearTools maintainers"],
   },
+  {
+    slug: "bearparts",
+    href: "https://bearparts.fly.dev",
+    name: "BearParts",
+    description:
+      "The machine shop's part queue: upload a DXF, see how to machine it, then claim and finish parts. Has its own sign-in.",
+    accent: "amber",
+    status: "live",
+    usesDatabase: false,
+    authors: ["BearTools maintainers"],
+  },
 ];
 
 export function visibleApps(): AppManifest[] {
