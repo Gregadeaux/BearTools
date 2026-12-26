@@ -34,6 +34,17 @@ export const apps: AppManifest[] = [
     usesDatabase: false,
     authors: ["BearTools maintainers"],
   },
+  {
+    slug: "beartasks",
+    href: "https://beartasks.fly.dev",
+    name: "BearTasks",
+    description:
+      "The team's projects and tasks: lists and boards, assignments, due dates, files and comments.",
+    accent: "teal",
+    status: "live",
+    usesDatabase: false,
+    authors: ["BearTools maintainers"],
+  },
 ];
 
 export function visibleApps(): AppManifest[] {
