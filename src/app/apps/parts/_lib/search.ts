@@ -24,6 +24,8 @@ export function words(text: string): string[] {
     .replace(/[″”“"]/g, " ")
     .replace(/(\d)\s*in(?:ch|ches)?\b/g, "$1 ")
     .replace(/(\d)[\s-]*(?:°|deg(?:rees?)?\b)/g, "$1deg ")
+    // "2x1" is two sizes.
+    .replace(/(\d)\s*x\s*(?=[\d.])/g, "$1 x ")
     .replace(/(\d+)(?:\s+|\s*-\s*)(\d+)\/(\d+)/g, (_, whole, top, bottom) =>
       decimal(Number(whole) + Number(top) / Number(bottom)),
     )
@@ -39,9 +41,17 @@ export function words(text: string): string[] {
     .filter((word) => word && !IGNORED.has(word));
 }
 
+/** Pairs of sizes such as "1x1" or 2" x 1", which tell a 1x1 tube from a 2x1 one. */
+function pairs(text: string): string[] {
+  const plain = text.replace(/\s*(?:["″”]|\bin(?:ch|ches)?\b)\.?/gi, "");
+  return [...plain.matchAll(/(?<![\d./])(\d*\.?\d+)\s*x\s*(\d*\.?\d+)(?![\d./])/gi)].map(
+    ([, a, b]) => `${Number(a)}x${Number(b)}`,
+  );
+}
+
 const PREFIXES = VENDORS.map((vendor) => vendor.prefix).join("|");
-/** A part number inside a longer request, such as "the REV-21-1650 motor". Packs end in "-PK4", refurbished parts in "-RFB". */
-const NUMBER_INSIDE = new RegExp(`(?<![\\w-])(?:${PREFIXES})-\\d[\\da-z]*(?:[-_](?:\\d|pk?\\d|rfb)[\\da-z]*)*(?![\\w-])`, "gi");
+/** A part number inside a longer request, such as "the REV-21-1650 motor". Packs end in "-PK4", refurbished parts in "-RFB", options in "_blue". */
+const NUMBER_INSIDE = new RegExp(`(?<![\\w-])(?:${PREFIXES})-\\d[\\da-z]*(?:[-_](?:\\d|pk?\\d|rfb)[\\da-z]*|_[\\da-z]+)*(?![\\w-])`, "gi");
 /** A request that is only a part number, however it is spaced: "wcp 940", "rev 21 1650". */
 const NUMBER_ONLY = new RegExp(`^(?:${PREFIXES})(?:[\\s_-]*\\d+)+[a-z]?$`, "i");
 
@@ -51,6 +61,9 @@ export function plainNumber(text: string): string {
     .map((piece) => piece.replace(/^0+(?=\d)/, ""))
     .join(" ");
 }
+
+/** AndyMark numbers its options "am-5020_45", "am-5020_55". The part before the "_" names them all. */
+export const baseNumber = (number: string) => number.split("_")[0];
 
 /** Part numbers in the request, or null when it is a description. */
 function numbersIn(query: string): string[] | null {
@@ -70,6 +83,25 @@ export type SearchResult = {
   matches: Match[];
 };
 
+/** What a description is compared with. Kept for as long as the catalog it came from. */
+const indexed = new WeakMap<Part, { name: Set<string>; specs: Set<string>; pairs: string[]; length: number }>();
+
+function wordsOf(part: Part) {
+  const known = indexed.get(part);
+  if (known) return known;
+  const vendor = VENDORS.find(({ name }) => name === part.vendor)?.aliases ?? [];
+  // How many come in a pack says nothing about the part's size.
+  const name = part.name.replace(/\d+[\s-]*pack\b/i, "");
+  const made = {
+    name: new Set(words([name, ...part.aliases, part.category, part.vendor, ...vendor].join(" "))),
+    specs: new Set(words(part.specs.map((spec) => spec.value).join(" "))),
+    pairs: pairs(part.name),
+    length: words(part.name).length,
+  };
+  indexed.set(part, made);
+  return made;
+}
+
 export function search(parts: Part[], request: string): SearchResult {
   const query = request.trim();
   const byNumber = (same: (number: string) => boolean): SearchResult => ({
@@ -86,7 +118,15 @@ export function search(parts: Part[], request: string): SearchResult {
   if (numbers) {
     // A part number we don't have must not turn into some other part.
     const found = byNumber((number) => numbers.includes(number));
-    return found.matches.length > 0 ? found : none;
+    if (found.matches.length > 0) return found;
+    const options = parts.filter(
+      ({ number }) => number.includes("_") && numbers.includes(plainNumber(baseNumber(number))),
+    );
+    if (options.length === 0) return none;
+    return {
+      kind: "number",
+      matches: options.map((part) => ({ part, matched: [query], missing: [], score: 1 })),
+    };
   }
   // Digits alone ("0940", "21-1650") can name a part from any vendor. Short ones are sizes.
   if (/^\d+(-\d+)*$/.test(query) && query.length >= 3) {
@@ -96,19 +136,15 @@ export function search(parts: Part[], request: string): SearchResult {
   }
 
   const wanted = [...new Set(words(query))];
+  const wantedPairs = pairs(query);
   if (wanted.length === 0) return none;
 
   const matches = parts
     .map((part): Match => {
-      const vendor = VENDORS.find(({ name }) => name === part.vendor)?.aliases ?? [];
-      const name = new Set(
-        // How many come in a pack says nothing about the part's size.
-        words([part.name.replace(/\d+[\s-]*pack\b/i, ""), ...part.aliases, part.category, part.vendor, ...vendor].join(" ")),
-      );
-      const specs = new Set(words(part.specs.map((spec) => spec.value).join(" ")));
+      const { name, specs, pairs: sizes, length } = wordsOf(part);
       const matched: string[] = [];
       const missing: string[] = [];
-      let score = 0;
+      let score = 4 * wantedPairs.filter((pair) => sizes.includes(pair)).length;
       for (const word of wanted) {
         const startsName =
           /^[a-z]{3,}$/.test(word) && [...name].some((other) => other.startsWith(word));
@@ -117,7 +153,7 @@ export function search(parts: Part[], request: string): SearchResult {
         (points > 0 ? matched : missing).push(word);
       }
       // Between equal matches, the plainer name wins: a motor before a bundle with that motor.
-      return { part, matched, missing, score: score + 1 / (1 + words(part.name).length) };
+      return { part, matched, missing, score: score + 1 / (1 + length) };
     })
     .filter((match) => match.matched.length > 0)
     .sort((a, b) => a.missing.length - b.missing.length || b.score - a.score);

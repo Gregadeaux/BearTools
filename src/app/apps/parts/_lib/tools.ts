@@ -3,7 +3,7 @@ import "server-only";
 import { fileLink } from "./access";
 import { loadApprovals } from "./approvals";
 import { loadCatalog, notesFor } from "./catalog";
-import { search, type Match } from "./search";
+import { baseNumber, search, type Match } from "./search";
 import { fileSize } from "./storage";
 import type { Part } from "./types";
 import { VENDOR_NAMES } from "./vendors";
@@ -71,6 +71,21 @@ const summary = ({ part, missing }: Match) => ({
   ...(missing.length > 0 && { missingWords: missing }),
 });
 
+/** One line per product: fifty options of one gearbox must not hide every other gearbox. */
+function grouped(matches: Match[]) {
+  const products = new Map<string, Match[]>();
+  for (const match of matches) {
+    const base = baseNumber(match.part.number);
+    products.set(base, [...(products.get(base) ?? []), match]);
+  }
+  return [...products].map(([base, options]) => ({
+    ...summary(options[0]),
+    ...(options.length > 1 && {
+      otherOptions: `${options.length - 1} more match. Call get_part with "${base}" to list this product's options.`,
+    }),
+  }));
+}
+
 async function describe(request: Request, part: Part) {
   const notes = notesFor(part, (await loadCatalog()).notes);
   const approvals = await loadApprovals(notes);
@@ -122,10 +137,11 @@ export async function callTool(request: Request, name: string, args: unknown) {
     }
     const from = vendor === undefined ? parts : parts.filter((part) => part.vendor === vendor);
     const { kind, matches } = search(from, wanted);
+    const results = grouped(matches);
     return {
       match: kind,
-      results: matches.slice(0, 10).map(summary),
-      ...(matches.length > 10 && { more: matches.length - 10 }),
+      results: results.slice(0, 10),
+      ...(results.length > 10 && { more: results.length - 10 }),
       ...(kind === "none" && {
         note: `Nothing in the library matches. It holds ${parts.length} parts so far; do not substitute a remembered part number.`,
       }),
@@ -139,8 +155,14 @@ export async function callTool(request: Request, name: string, args: unknown) {
       return describe(request, matches[0].part);
     }
     if (matches.length === 0) throw new ToolError(`No part in the library matches "${wanted}".`);
+    // The options of one product are listed in full, as far as is readable.
+    const options = kind === "number";
+    const choices = options
+      ? matches.slice(0, 100).map(({ part }) => ({ number: part.number, name: part.name }))
+      : grouped(matches).slice(0, 10);
+    const total = options && matches.length > 100 ? ` (the first 100 of ${matches.length})` : "";
     throw new ToolError(
-      `"${wanted}" does not identify one part. Call get_part with one of these numbers: ${JSON.stringify(matches.slice(0, 10).map(summary))}`,
+      `"${wanted}" does not identify one part. Call get_part with one of these numbers${total}: ${JSON.stringify(choices)}`,
     );
   }
 

@@ -18,5 +18,6 @@ These add to the repository's AGENTS.md. Read README.md first.
 - Use a vendor's published docs connector to draft advice, never to answer live requests. Read search results and full pages, not its generated answers, and never send it feedback.
 - The live catalog and CAD are in a private Tigris bucket, always downloaded through this app.
 - REV Robotics allows education programs non-commercial use (CC BY-NC-SA 4.0), so its parts can be imported: credit REV, and keep to the 10 seconds between requests its site asks for.
+- WestCoast Products, AndyMark and The Thrifty Bot gave the team permission to download slowly: one request every 10 seconds, and stop if a site refuses. Leave out other brands that AndyMark resells; their designs need their own permission.
 - Don't use the Onshape API for bulk work; it has a yearly limit.
 - Still to come: generated tubing and shaft stock, and belt and gear spacing as calculations.

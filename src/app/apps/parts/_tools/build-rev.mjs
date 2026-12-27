@@ -3,6 +3,7 @@
 //   node src/app/apps/parts/_tools/build-rev.mjs
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { CATEGORIES, families, inches, mountingFrom, text } from "./build-shared.mjs";
 
 const VENDOR = "REV Robotics";
 const root = process.env.PARTS_DIR || "./data/parts";
@@ -12,59 +13,14 @@ const index = read(path.join(work, "index.json"));
 const measured = read(path.join(root, "import", "measured.json"));
 const catalog = read(path.join(root, "catalog.json"));
 
-const CATEGORIES = [
-  [/gearbox|planetary|cartridge|ratio plate/i, "gearbox"],
-  [/swerve/i, "swerve"],
-  [/encoder|sensor|limit switch/i, "sensor"],
-  [/motor controller/i, "motor controller"],
-  [/\bNEO\b.*motor|smart robot servo/i, "motor"],
-  [/sprocket/i, "sprocket"],
-  [/pulley/i, "pulley"],
-  [/belt/i, "belt"],
-  [/chain/i, "chain"],
-  [/pinion|\bgears?\b/i, "gear"],
-  [/bearing|bushing|rod end/i, "bearing"],
-  [/spacer|standoff/i, "spacer"],
-  [/screw|rivet|\bnut\b|washer|retaining ring/i, "fastener"],
-  [/shaft collar/i, "shaft collar"],
-  [/adapter|hub\b/i, "hub"],
-  [/shaft|axle tube/i, "shaft"],
-  [/wheel/i, "wheel"],
-  [/maxtube|extrusion|angle -/i, "structure"],
-  [/bracket|mount|nut strip/i, "bracket"],
-];
 const FALLBACK = { electronics: "electronics", structure: "structure", "hardware-tools": "fastener" };
+
+const mounting = mountingFrom(measured);
 
 const category = ({ name, title, category: page }) =>
   CATEGORIES.find(([pattern]) => pattern.test(name) || pattern.test(title))?.[1] ??
   FALLBACK[page.split("/")[0]] ??
   "other";
-
-/** Groups that only depend on the interface, so advice for them is true for any vendor. */
-function families(name, kind) {
-  const found = [];
-  if (kind === "gear" && /20DP/i.test(name)) found.push("gears-20dp");
-  if (/1\/2in (rounded )?hex/i.test(name)) found.push("half-inch-hex");
-  if (/bearing - flanged/i.test(name)) found.push("flanged-bearings");
-  if (kind === "motor" && /\bNEO\b/.test(name)) found.push("brushless-motors");
-  if (/maxspline/i.test(name)) found.push("rev-maxspline");
-  if (/rt25/i.test(name)) found.push("rt25-belts");
-  if (/#25/.test(name) && /sprocket|chain/i.test(name)) found.push("chain-25");
-  if (/#35/.test(name) && /sprocket|chain/i.test(name)) found.push("chain-35");
-  return found;
-}
-
-const text = (html) =>
-  html
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&deg;/g, "°")
-    .replace(/&rsquo;|&#39;/g, "'")
-    .replace(/&ndash;/g, "–")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
 
 /** The nested "Specifications" list of a page, as lines with the headings above them. */
 function specLines(url) {
@@ -112,8 +68,6 @@ function vendorSpecs(part, alone) {
   return mine.map(({ name, value }) => ({ name, value, source: "vendor", ref: part.page }));
 }
 
-const inches = (value) => String(Number(value.toFixed(4)));
-
 function calculated({ name }, kind) {
   const teeth = /(\d+)T\b/.exec(name.replace(/15T Spline|14T Spline/i, ""))?.[1];
   if (kind !== "gear" || !/20DP/i.test(name) || !teeth) return [];
@@ -129,31 +83,6 @@ function calculated({ name }, kind) {
       value: `count it as ${spacing} teeth (${inches(spacing / 20)} in) when working out shaft spacing`,
       source: "vendor",
       ref: "part name",
-    });
-  }
-  return specs;
-}
-
-const SOURCE = { source: "measured", ref: "measured from the STEP file" };
-function mounting(file, many) {
-  const found = measured[file];
-  if (!found || found.error) return [];
-  const label = many ? ` (${file})` : "";
-  const size = found.max.map((max, i) => inches(max - found.min[i]));
-  const specs = [
-    {
-      name: `Size in the file${label}`,
-      value: `X ${size[0]}, Y ${size[1]}, Z ${size[2]} in; X from ${found.min[0]} to ${found.max[0]}, Y from ${found.min[1]} to ${found.max[1]}, Z from ${found.min[2]} to ${found.max[2]}${found.solids > 1 ? `; ${found.solids} separate bodies` : ""}`,
-      ...SOURCE,
-    },
-  ];
-  for (const { diameter, axis, count, at } of (found.holes ?? []).slice(0, 8)) {
-    const places = axis === "angled" ? "" : at.map((point) => `(${point.filter((_, i) => i !== "XYZ".indexOf(axis)).join(", ")})`).join(" ");
-    const plane = axis === "angled" ? "" : ` at ${"XYZ".replace(axis, "").split("").join(", ")} = ${places}`;
-    specs.push({
-      name: `Round openings ${diameter} in${label}`,
-      value: `${count}, ${axis === "angled" ? "at an angle to the axes" : `along ${axis}`}${plane}${count > at.length ? " and more" : ""}`,
-      ...SOURCE,
     });
   }
   return specs;

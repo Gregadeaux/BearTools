@@ -83,8 +83,9 @@ Upload it, and the live site picks it up within a minute. A mistake in it (a dup
 - `_lib/s3.ts`: signs requests to the bucket.
 - `_tools/upload.mjs`: copies the library to the bucket.
 - `_tools/collect-rev.mjs`: collects REV Robotics' FRC parts, slowly, as their site asks. Run `pages`, then `files`.
+- `_tools/collect-shops.mjs`: the same for WestCoast Products, AndyMark and The Thrifty Bot. Run it for one vendor at a time, for example `wcp pages`, then `wcp files`.
 - `_tools/measure.py`: measures every STEP file (needs Python with build123d).
-- `_tools/build-rev.mjs`: turns those into catalog entries. Run it last, then upload.
+- `_tools/build-rev.mjs` and `_tools/build-shops.mjs`: turn those into catalog entries, with what they share in `_tools/build-shared.mjs`. Run them last, then upload.
 - `_lib/approvals.ts`: reads approvals from the database.
 - `_actions.ts`: approve and withdraw.
 - `_db/schema.ts`: the approvals table.
