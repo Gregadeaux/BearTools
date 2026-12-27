@@ -15,6 +15,8 @@ const WCP_TABS =
 /** AndyMark also sells things that aren't robot parts for FRC. */
 const NOT_FRC =
   /tech challenge|lego|merchandise|tools|bundle|perimeter|field kit|competition table|FIRST® Robotics Competition|FIRST Robotics Competition|FTC|hobby|discontinued/i;
+/** Other companies' products that WCP lists. Their CAD isn't WCP's to give permission for. */
+const NOT_WCP = /CTRE|TalonFXS|LimeLight|SMC|Omio|Mitee-Bite|Banner|FRC Radio/i;
 const SHOPS = {
   wcp: "https://wcproducts.com",
   andymark: "https://www.andymark.com",
@@ -148,7 +150,8 @@ const collect = {
           group: name,
           onshape: [url("onshape")].filter(Boolean),
           drawing: url("drawing"),
-          files: [url("cad")].filter(Boolean).map((one) => ({ url: one, name: decodeURIComponent(one.split("/").pop()) })),
+          otherMaker: NOT_WCP.test(name),
+          files: [NOT_WCP.test(name) ? null : url("cad")].filter(Boolean).map((one) => ({ url: one, name: decodeURIComponent(one.split("/").pop()) })),
         });
       }
     }
