@@ -23,9 +23,9 @@ export default function Page() {
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">Connect Claude</h2>
         <p>
-          The library is for our team only, so it needs a key. Ask a mentor for the connector
-          address, then add it in Claude as a custom connector. Don’t share the address: it contains
-          the key.
+          In Claude, add a custom connector with the address{" "}
+          <code className="break-all">https://beartools.fly.dev/apps/parts/mcp</code>. Claude then
+          asks you to sign in with the account you use here.
         </p>
         <p className="text-sm text-muted-foreground">
           Advice marked “draft” has not been checked by a lead or admin yet.{" "}

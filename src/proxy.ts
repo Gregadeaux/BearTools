@@ -16,10 +16,13 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 /**
- * Addresses Claude opens for the Parts Library. Claude can't sign in, so they check for
- * PARTS_KEY or a signed link themselves, and refuse everyone else.
+ * Addresses Claude opens for the Parts Library. Claude has no cookie, so they check its token
+ * or a signed link themselves, and refuse everyone else.
  */
-const CHECKS_ITS_OWN_KEY = /^\/apps\/parts\/(?:mcp(?:\/[^/]+)?|files\/[^/]+)$/;
+const CHECKS_ITSELF = /^\/apps\/parts\/(?:mcp(?:\/[^/]+)?|files\/[^/]+)$/;
+
+/** Tells Claude where to sign in. It holds nothing private. */
+const SIGN_IN_INFO = "/.well-known/oauth-protected-resource/";
 
 const isRobots = (path: string) =>
   path === "/robots" || path.startsWith("/robots/");
@@ -45,7 +48,8 @@ export async function proxy(request: NextRequest) {
   if (
     isAuthOff() ||
     PUBLIC_PATHS.has(pathname) ||
-    CHECKS_ITS_OWN_KEY.test(pathname)
+    pathname.startsWith(SIGN_IN_INFO) ||
+    CHECKS_ITSELF.test(pathname)
   )
     return open();
 

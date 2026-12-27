@@ -4,14 +4,15 @@ These add to the repository's AGENTS.md. Read README.md first.
 
 - It is a BearTools mini-app in TypeScript. CAD is measured offline, not by the server.
 - The repository is public, so the catalog, advice, CAD and planning notes stay in the private `data/parts` folder. Never commit them, or quote them in a pull request.
-- For our team only: no public access, no reselling. Pages need an approved account. Claude's two addresses need `PARTS_KEY`; with no key set, they refuse everything.
+- For our team only: no public access, no reselling. Pages need an approved account. Claude's MCP address needs a member who connected it with their BearParts account; the STEP files need a signed link.
 - Parts come from vendors, by part number. This is not an inventory of our shop.
 - Look-ups work by part number or description. When a description fits several parts, return the candidates; never pick one.
 - Every value says whether it is from the vendor, measured, calculated or unknown. Never fill an unknown with a guess.
 - Advice is a draft until a named lead or admin approves it on `/apps/parts/review`. Agents never approve: don't do it through someone's account or by writing to `parts_approvals`, except with made-up people on a throwaway database when testing.
 - Approvals live only in the database, tied to the note's exact wording, so replacing the catalog can't fake or erase one. An `approvedBy` in the catalog is ignored.
 - Leads and admins approve, students can read: the same line BearParts draws. Roles come from BearParts through `getMember()`; don't add another list of people.
-- `PARTS_KEY` is only for Claude, which can't sign in. It never gives access to a page.
+- `PARTS_KEY` is optional: a shared key for a Claude that can't sign in, and for local work. It never gives access to a page. Remove it from the live site once signing in works.
+- A connected Claude can only ask BearParts who its person is. If a tool ever needs BearParts data (our own parts), open exactly those tables in a BearParts migration and say so on the consent page.
 - Don't crawl vendor sites. Get the vendor's permission before importing in bulk.
 - Vendors: WestCoast Products, AndyMark, REV Robotics and The Thrifty Bot. Their sources and permission status are in the private `data/parts/VENDORS.md`; read it before importing anything.
 - Use a vendor's published docs connector to draft advice, never to answer live requests. Read search results and full pages, not its generated answers, and never send it feedback.

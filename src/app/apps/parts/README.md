@@ -23,7 +23,7 @@ data/parts/
 
 ## Run it
 
-1. Put `PARTS_KEY=` and the output of `openssl rand -hex 32` in `.env.local`.
+1. Put `PARTS_KEY=` and the output of `openssl rand -hex 32` in `.env.local`. This shared key saves you from signing in locally.
 2. Get the private `parts` folder from a mentor and put it in `data/`.
 3. `npm run dev`, then connect Claude Code:
 
@@ -31,11 +31,18 @@ data/parts/
    claude mcp add --transport http parts http://localhost:3000/apps/parts/mcp --header "Authorization: Bearer YOUR_KEY"
    ```
 
-claude.ai connectors take only an address, so there the key goes at the end: `https://beartools.fly.dev/apps/parts/mcp/YOUR_KEY`. Treat that address like a password. Addresses can end up in logs, so replace the key if it leaks.
+## Connect Claude to the live site
+
+- **claude.ai**: add a custom connector with the address `https://beartools.fly.dev/apps/parts/mcp`, sign in and choose Allow.
+- **Claude Code**: `claude mcp add --transport http parts https://beartools.fly.dev/apps/parts/mcp`, then sign in from `/mcp`.
+
+Any approved member can do this. How it works, and how to turn it on, is in [docs/deployment.md](../../../../docs/deployment.md#connecting-claude).
+
+If `PARTS_KEY` is set on the live site, that key also opens the library: as a Bearer header, or at the end of the address for claude.ai (`/apps/parts/mcp/YOUR_KEY`). Treat that address like a password, because addresses can end up in logs. Remove the key once signing in works, so that signing in is the only way: `fly secrets unset PARTS_KEY`.
 
 ## Set up the live site (maintainers)
 
-1. `fly secrets set PARTS_KEY=...`, with a new key from `openssl rand -hex 32`.
+1. Turn on signing in for Claude, as [docs/deployment.md](../../../../docs/deployment.md#connecting-claude) says. Until then, `fly secrets set PARTS_KEY=...` with a new key from `openssl rand -hex 32`.
 2. `fly storage create -a beartools` makes a private Tigris bucket and gives the app its settings. Keep it private: don't pass `--public`.
 3. It prints those settings once. Copy the lines for `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` into a file named `.env.bucket` (git ignores it). Not into `.env.local`, or your local site would read the live library.
 4. Upload the library, now and after every change:
@@ -81,4 +88,4 @@ Upload it, and the live site picks it up within a minute. A mistake in it (a dup
 - `_lib/approvals.ts`: reads approvals from the database.
 - `_actions.ts`: approve and withdraw.
 - `_db/schema.ts`: the approvals table.
-- `_lib/access.ts`: the key and the temporary links.
+- `_lib/access.ts`: who may use the MCP address, and the temporary links.

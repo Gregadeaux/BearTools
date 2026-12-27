@@ -1,4 +1,4 @@
-import { isAllowed } from "../../_lib/access";
+import { refusal } from "../../_lib/access";
 import { callTool, ToolError, TOOLS } from "../../_lib/tools";
 
 // A small MCP server over Streamable HTTP. It keeps no sessions: each POST is one JSON-RPC
@@ -10,26 +10,26 @@ const INSTRUCTIONS =
 type Message = { jsonrpc?: string; id?: string | number; method?: string; params?: Record<string, unknown> };
 
 const reply = (id: Message["id"], result: unknown) => Response.json({ jsonrpc: "2.0", id, result });
-const failure = (id: Message["id"] | null, code: number, message: string, status = 200) =>
-  Response.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, { status });
+const failure = (id: Message["id"] | null, code: number, message: string, init: ResponseInit = {}) =>
+  Response.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, init);
 
 export async function POST(
   request: Request,
   { params }: RouteContext<"/apps/parts/mcp/[[...key]]">,
 ) {
   const { key } = await params;
-  if ((key && key.length > 1) || !isAllowed(request, key?.[0])) {
-    return failure(null, -32001, "Not allowed: missing or wrong key.", 401);
-  }
+  // More than one extra part can't be a key, so it is refused like a wrong one.
+  const refused = await refusal(request, key?.join("/"));
+  if (refused) return failure(null, -32001, refused.message, refused);
 
   let message: Message;
   try {
     message = await request.json();
   } catch {
-    return failure(null, -32700, "The body is not JSON.", 400);
+    return failure(null, -32700, "The body is not JSON.", { status: 400 });
   }
   if (message?.jsonrpc !== "2.0" || typeof message.method !== "string") {
-    return failure(null, -32600, "Expected one JSON-RPC 2.0 request.", 400);
+    return failure(null, -32600, "Expected one JSON-RPC 2.0 request.", { status: 400 });
   }
   if (message.id === undefined) return new Response(null, { status: 202 });
 
