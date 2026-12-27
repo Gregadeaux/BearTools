@@ -49,6 +49,18 @@ function fromName(name, kind) {
   return specs;
 }
 
+/** A gear's teeth decide its outside diameter, so CAD of another size shows another gear. */
+function wrongSize(specs) {
+  const pitch = Number.parseFloat(specs.find(({ name, source }) => name === "Pitch diameter" && source === "calculated")?.value);
+  return (file) => {
+    const found = measured[file];
+    if (!pitch || !found?.min) return null;
+    const sizes = found.max.map((max, axis) => max - found.min[axis]);
+    if (sizes.some((size) => Math.abs(size - (pitch + 0.1)) < 0.06)) return null;
+    return `The CAD measures ${sizes.map(inches).join(" x ")} in, but a 20 DP gear with this many teeth is normally about ${inches(pitch + 0.1)} in across. Check the drawing before relying on the CAD or the calculated pitch diameter.`;
+  };
+}
+
 /** STEP files for an entry, with a warning on any that may show something else. */
 function filesFor(names, warn) {
   return names
@@ -69,7 +81,8 @@ function filesFor(names, warn) {
 }
 
 function finish({ number, vendor, name, kind, aliases = [], specs, names, warn = () => null, noCad, links }) {
-  const files = filesFor(names, warn);
+  const wrong = wrongSize(specs);
+  const files = filesFor(names, (file) => warn(file) ?? wrong(file));
   const doubtful = files.some(({ warning }) => /may show/.test(warning ?? ""));
   if (files.length === 0 && names.length > 0) noCad = "the vendor has one, but it isn't in this library yet: see the links";
   if (files.length === 0) specs.push({ name: "CAD file", value: noCad, source: "unknown" });
