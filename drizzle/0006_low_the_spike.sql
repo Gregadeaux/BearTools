@@ -1,0 +1,1 @@
+ALTER TABLE `parts_approvals` ADD `reviewer_id` text;

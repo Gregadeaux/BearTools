@@ -99,8 +99,24 @@ Nobody sees anything without an approved account. People sign in with Google thr
 
 - `src/proxy.ts` runs before every page, file and server action, and lists the few open addresses.
 - Every server action also starts with `await requireMember()`.
+- An app that needs the person's name or role calls `getMember()` from `@/lib/auth/server`, and `isLead(member)` from `@/lib/auth/access` for what only leads and admins may do. `src/app/apps/parts/_actions.ts` is an example.
+- The Parts Library's `mcp` and `files` addresses are open in `src/proxy.ts`, because Claude has no cookie. They check its token or a signed link themselves. See the next section.
 - In Supabase, under Authentication → URL Configuration → Redirect URLs, `https://beartools.fly.dev/auth/callback` must be listed. Without it, people land on BearParts after signing in.
 - `npm run dev` needs no sign-in. Set `AUTH_IN_DEV=1` to work on sign-in itself, and add `http://localhost:3000/auth/callback` to the redirect URLs.
+
+## Connecting Claude
+
+A member can connect Claude to an MCP address of this site, such as `/apps/parts/mcp`, with their own account. Claude asks `/.well-known/oauth-protected-resource/...` where to sign in, Supabase's OAuth server sends the person to BearParts' `/oauth/consent`, BearParts passes them on to ours, and they choose Allow. That page only approves Claude: any app can register with Supabase under any name, so it goes by the address the answer is sent to.
+
+Supabase gives a connected app the person's full access. BearParts' migration 0031 takes that away again: all such an app can do is ask who the person is, with `connected_member()`. So turn it on in this order:
+
+1. Merge BearParts' pull request, apply its migration 0031, and check that `https://bearparts.fly.dev/oauth/consent` leads here.
+2. Deploy BearTools.
+3. In Supabase, under Authentication → OAuth Server: enable it, set the authorization path to `/oauth/consent`, and allow dynamic client registration.
+
+Taking someone's access away on BearParts also cuts off their Claude, on its next request.
+
+To add another MCP address, list it in `MCP_PATHS` in `src/lib/auth/connected-apps.ts`, let it through in `src/proxy.ts`, and check every request with `whoConnected()`, as `src/app/apps/parts/_lib/access.ts` does. If it needs BearParts data, open exactly those tables for reading in a BearParts migration, and say so on the consent page.
 
 ## Secrets and settings
 

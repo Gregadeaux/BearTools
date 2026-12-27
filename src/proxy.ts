@@ -15,6 +15,15 @@ const PUBLIC_PATHS = new Set([
   "/auth/signout",
 ]);
 
+/**
+ * Addresses Claude opens for the Parts Library. Claude has no cookie, so they check its token
+ * or a signed link themselves, and refuse everyone else.
+ */
+const CHECKS_ITSELF = /^\/apps\/parts\/(?:mcp(?:\/[^/]+)?|files\/[^/]+)$/;
+
+/** Tells Claude where to sign in. It holds nothing private. */
+const SIGN_IN_INFO = "/.well-known/oauth-protected-resource/";
+
 const isRobots = (path: string) =>
   path === "/robots" || path.startsWith("/robots/");
 
@@ -36,7 +45,13 @@ export async function proxy(request: NextRequest) {
     });
   };
 
-  if (isAuthOff() || PUBLIC_PATHS.has(pathname)) return open();
+  if (
+    isAuthOff() ||
+    PUBLIC_PATHS.has(pathname) ||
+    pathname.startsWith(SIGN_IN_INFO) ||
+    CHECKS_ITSELF.test(pathname)
+  )
+    return open();
 
   const changes: Parameters<NextResponse["cookies"]["set"]>[] = [];
   const https = (request.headers.get("x-forwarded-proto") ?? "").startsWith(
