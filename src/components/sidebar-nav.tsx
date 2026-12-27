@@ -12,23 +12,6 @@ const linkClass =
 const idleClass = "text-muted-foreground hover:bg-muted hover:text-foreground";
 const currentClass = "bg-accent-soft font-medium text-foreground";
 
-export function Brand() {
-  return (
-    <Link
-      href="/"
-      className="flex items-center gap-2.5 font-semibold tracking-tight no-underline"
-    >
-      <span
-        aria-hidden="true"
-        className="inline-flex size-7 items-center justify-center rounded-ui bg-primary text-sm text-primary-foreground"
-      >
-        B
-      </span>
-      BearTools
-    </Link>
-  );
-}
-
 export function SidebarNav({
   apps,
   onNavigate,
@@ -68,7 +51,7 @@ export function SidebarNav({
                 <rect x="3" y="16" width="7" height="5" rx="1" />
               </svg>
             </span>
-            Overview
+            Team toolbox
           </Link>
         </li>
       </ul>
@@ -91,7 +74,7 @@ export function SidebarNav({
                   className={`${linkClass} ${current ? currentClass : idleClass}`}
                 >
                   <AppIcon app={app} size="sm" />
-                  <span className="truncate">{app.name}</span>
+                  <span className="truncate">{app.slug === "parts" ? "Parts MCP" : app.name}</span>
                   {app.status === "draft" ? (
                     <span className="ml-auto text-xs text-muted-foreground">
                       Draft

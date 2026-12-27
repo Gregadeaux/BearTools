@@ -91,3 +91,39 @@ body {
   color: var(--ui-foreground);
   font-family: var(--ui-font-sans);
 }
+
+.dashboard-main:not(:has([data-home], [data-tool])) {
+  @apply max-w-5xl px-4 py-8 sm:px-6;
+}
+
+[data-toolbox] {
+  --toolbox-paper: #faf9f5;
+  --toolbox-card: #fff;
+  --toolbox-navy: #14253b;
+  --toolbox-gold: #ffc548;
+  --toolbox-ink: #20221f;
+  --toolbox-dots: rgb(32 34 31 / 14%);
+  --toolbox-amber: #ffe4a3;
+  --toolbox-mint: #c7e9d9;
+  --toolbox-lilac: #ddd5ff;
+  --toolbox-blue: #cee5ff;
+  --toolbox-coral: #ffd4c4;
+  --toolbox-lime: #dfeeb2;
+  --toolbox-aqua: #bcece9;
+}
+
+[data-tool] {
+  --ui-background: var(--toolbox-card);
+}
+[data-tool="elevator"], [data-tool="batteries"], [data-tool="shot"] {
+  --ui-primary: var(--app-accent);
+}
+[data-tool="shot"] {
+  --app-accent: #ae431b;
+}
+[data-tool="batteries"] {
+  --app-accent: #087266;
+}
+[data-tool="elevator"] {
+  --app-accent: #2459aa;
+}
