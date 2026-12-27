@@ -2,11 +2,7 @@
 
 import { Button } from "@ui-sdk/react/button";
 import { useState } from "react";
-import { approveNote, signOut, withdrawApproval } from "../_actions";
-
-export function SignOutButton() {
-  return <Button onClick={() => signOut()}>Sign out</Button>;
-}
+import { approveNote, withdrawApproval } from "../_actions";
 
 /** Approve a draft, or take an approval back. `about` tells the buttons apart for screen readers. */
 export function ReviewButton({

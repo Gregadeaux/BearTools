@@ -22,12 +22,14 @@ export function NoteCard({
   parts,
   seen,
   approval,
+  canApprove,
 }: {
   note: Note;
   /** The parts this note is shown with. */
   parts: Part[];
   seen: string;
   approval?: Approval;
+  canApprove: boolean;
 }) {
   const date = approval?.approvedAt.toISOString().slice(0, 10);
   return (
@@ -54,14 +56,16 @@ export function NoteCard({
             : `Changed since ${approval.reviewer} approved it on ${date}, so it needs another look.`}
         </p>
       )}
-      <ReviewButton
-        // A new wording is a new decision, so an old error must not stay on screen.
-        key={seen}
-        id={note.id}
-        seen={seen}
-        about={note.id.replaceAll("-", " ")}
-        approved={approval?.current ?? false}
-      />
+      {canApprove && (
+        <ReviewButton
+          // A new wording is a new decision, so an old error must not stay on screen.
+          key={seen}
+          id={note.id}
+          seen={seen}
+          about={note.id.replaceAll("-", " ")}
+          approved={approval?.current ?? false}
+        />
+      )}
     </Card>
   );
 }

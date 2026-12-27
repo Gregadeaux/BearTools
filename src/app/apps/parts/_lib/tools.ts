@@ -97,7 +97,7 @@ async function describe(request: Request, part: Part) {
         appliesTo: `${note.level}: ${note.key}`,
         status: approval?.current
           ? `approved by ${approval.reviewer}`
-          : "draft, not reviewed by a mentor",
+          : "draft, not reviewed by a lead or admin",
         text: note.text,
         sourceType: note.sourceType,
         sourceUrl: note.sourceUrl,

@@ -99,6 +99,8 @@ Nobody sees anything without an approved account. People sign in with Google thr
 
 - `src/proxy.ts` runs before every page, file and server action, and lists the few open addresses.
 - Every server action also starts with `await requireMember()`.
+- An app that needs the person's name or role calls `getMember()` from `@/lib/auth/server`, and `isLead(member)` from `@/lib/auth/access` for what only leads and admins may do. `src/app/apps/parts/_actions.ts` is an example.
+- The Parts Library's `mcp` and `files` addresses are open in `src/proxy.ts`, because Claude can't sign in. They check their own key.
 - In Supabase, under Authentication → URL Configuration → Redirect URLs, `https://beartools.fly.dev/auth/callback` must be listed. Without it, people land on BearParts after signing in.
 - `npm run dev` needs no sign-in. Set `AUTH_IN_DEV=1` to work on sign-in itself, and add `http://localhost:3000/auth/callback` to the redirect URLs.
 

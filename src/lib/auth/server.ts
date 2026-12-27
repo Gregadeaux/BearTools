@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { checkAccess, createAuthClient } from "./access";
+import { checkAccess, createAuthClient, findMember, type Member } from "./access";
 import { isAuthOff } from "./off";
 
 /** The address people see. Behind Fly, request.url holds the server's internal address instead. */
@@ -35,4 +35,13 @@ export async function requireMember(): Promise<void> {
   if (isAuthOff()) return;
   if ((await checkAccess(await getAuthClient())) !== "member")
     throw new Error("Sign in with an approved account first.");
+}
+
+/**
+ * Who is asking: their name and role. For apps where that matters; requireMember is enough for the rest.
+ * Null for anyone who isn't an approved member. Without sign-in (`npm run dev`) it is a made-up admin.
+ */
+export async function getMember(): Promise<Member | null> {
+  if (isAuthOff()) return { id: "local", name: "Local developer", role: "admin" };
+  return findMember(await getAuthClient());
 }
