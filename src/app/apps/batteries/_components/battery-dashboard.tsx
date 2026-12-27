@@ -74,11 +74,10 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
 
   if (batteries.length === 0) {
     return (
-      <Card className="flex flex-col items-start gap-3">
-        <h2 className="text-lg font-medium">No batteries yet</h2>
-        <p className="text-sm text-muted-foreground">
-          Add each battery once. After that, log its Battery Beak numbers every
-          time it goes on the robot.
+      <Card className="flex flex-col items-center gap-4 py-12 text-center">
+        <h2 className="text-xl font-semibold tracking-tight">Add your first battery</h2>
+        <p className="max-w-md text-sm text-muted-foreground">
+          Give each battery a name, then log Battery Beak readings to track voltage, charge and resistance.
         </p>
         <AddBatteryDialog solid />
       </Card>
@@ -87,7 +86,8 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-xl font-semibold tracking-tight">Log a reading</h2>
         <LogReadingForm
           batteries={batteries}
           selectedId={selected?.id ?? null}
@@ -97,7 +97,7 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
       <Card className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h2 className="text-lg font-medium">
+            <h2 className="text-xl font-semibold tracking-tight">
               {selected ? batteryLabel(selected) : "All batteries"}
             </h2>
             {selected?.fishy ? <FishyBadge /> : null}
@@ -114,9 +114,9 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
           selected={selected}
           anyFishy={batteries.some((battery) => battery.fishy)}
         />
-        <div className="grid gap-6 xl:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid gap-6 min-[850px]:grid-cols-2 xl:grid-cols-3">
           {(Object.keys(METRICS) as Metric[]).map((metric) => (
-            <figure key={metric} className="flex flex-col gap-2">
+            <figure key={metric} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-border p-3">
               <figcaption className="text-sm font-medium">
                 {METRICS[metric].title}
                 <span className="font-normal text-muted-foreground">
@@ -137,7 +137,7 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
 
       <Card className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-medium">Batteries</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Batteries</h2>
           <AddBatteryDialog />
         </div>
         <div className="relative overflow-x-auto">
@@ -224,7 +224,7 @@ export function BatteryDashboard({ batteries }: { batteries: Battery[] }) {
 
       {selected ? (
         <Card className="flex flex-col gap-4">
-          <h2 className="text-lg font-medium">
+          <h2 className="text-xl font-semibold tracking-tight">
             {batteryLabel(selected)} readings
           </h2>
           {selected.readings.length === 0 ? (

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" stroke="#212725" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="151" cy="149" rx="87" ry="6" fill="#141819" opacity="0.13" stroke="none"/><g stroke="#202824" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#8794a2" d="M129 28V14H171V28H162V21H138V28Z"/>
+<path fill="#fffbed" d="M129 35H171V116H129Z"/>
+<path fill="#495566" d="M136 35H164V116H136Z"/>
+<path d="M142 44V98M158 44V98" stroke="#fffbed" stroke-width="2"/>
+<rect x="137" y="60" width="26" height="11" rx="2" fill="#bcc7cd"/>
+<circle cx="150" cy="65.5" r="7" fill="#fffbed"/>
+<circle cx="150" cy="65.5" r="2" fill="#202824"/>
+
+<path fill="#77a9f4" d="M118 24v98h64V24h-12V111H130V24Z"/>
+<rect x="117" y="23" width="66" height="10" rx="1.8" fill="#e7e8df"/>
+<path d="M123 25l7 6 7 -6 7 6 7 -6M177 25l-7 6 -7 -6 -7 6 -7 -6" fill="none" stroke-width="1.8"/>
+<path d="M124 35v12M176 35v12" stroke="#212a33" stroke-width="4"/>
+<path d="M129 117h42" stroke-dasharray=".5 7" stroke-width="2.8"/>
+
+<path fill="#5283db" d="M106 34v98h88V34h-12V121H118V34Z"/>
+<rect x="105" y="33" width="90" height="10" rx="1.8" fill="#e7e8df"/>
+<path d="M111 35l7 6 7 -6 7 6 7 -6M189 35l-7 6 -7 -6 -7 6 -7 -6" fill="none" stroke-width="1.8"/>
+<path d="M112 45v12M188 45v12" stroke="#212a33" stroke-width="4"/>
+<path d="M117 127h66" stroke-dasharray=".5 7" stroke-width="2.8"/>
+
+<path fill="#3863bd" d="M94 44v98h112V44h-12V131H106V44Z"/>
+<rect x="93" y="43" width="114" height="10" rx="1.8" fill="#e7e8df"/>
+<path d="M99 45l7 6 7 -6 7 6 7 -6M201 45l-7 6 -7 -6 -7 6 -7 -6" fill="none" stroke-width="1.8"/>
+<path d="M100 55v12M200 55v12" stroke="#212a33" stroke-width="4"/>
+<path d="M105 137h90" stroke-dasharray=".5 7" stroke-width="2.8"/>
+
+<rect x="129" y="100" width="42" height="11" rx="2" fill="#b5c0cb"/>
+<path d="M143 101V110M157 101V110"/>
+<path d="M128 136H172L161 153H139Z" fill="#798598"/>
+<circle cx="142" cy="144" r="4" fill="#fffbed"/><circle cx="158" cy="144" r="4" fill="#fffbed"/>
+</g></svg>

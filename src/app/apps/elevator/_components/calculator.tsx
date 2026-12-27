@@ -91,14 +91,14 @@ function Stat({
   warn?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex flex-col gap-0.5 max-[460px]:grid max-[460px]:grid-cols-[1fr_auto] max-[460px]:items-center">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd
-        className={`text-2xl font-semibold tracking-tight tabular-nums ${warn ? "text-destructive" : ""}`}
+        className={`text-xl font-semibold tracking-tight tabular-nums ${warn ? "text-destructive" : ""}`}
       >
         {value}
       </dd>
-      <dd className="text-xs text-muted-foreground">{detail}</dd>
+      <dd className="col-span-2 text-xs text-muted-foreground">{detail}</dd>
     </div>
   );
 }
@@ -151,13 +151,13 @@ export function Calculator({ initial }: { initial: Settings }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <Card
-        className="flex flex-col gap-5 lg:sticky lg:top-20"
+        className="flex flex-col gap-5 lg:sticky lg:top-5"
         aria-live="polite"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <p
-              className={`text-4xl font-semibold tracking-tight ${result.reaches ? "text-accent" : "text-destructive"}`}
+              className={`text-3xl font-bold tracking-tight sm:text-4xl ${result.reaches ? "text-accent" : "text-destructive"}`}
             >
               {headline}
             </p>
@@ -180,7 +180,7 @@ export function Calculator({ initial }: { initial: Settings }) {
         <div className="flex justify-center">
           <ElevatorDiagram input={input} result={result} />
         </div>
-        <dl className="grid grid-cols-3 gap-4 border-t border-border pt-5">
+        <dl className="grid gap-3 min-[460px]:grid-cols-3 rounded-2xl bg-accent-soft p-4">
           <Stat
             label="Overlap at goal"
             value={overlap === null ? "–" : inches(overlap)}
@@ -208,6 +208,7 @@ export function Calculator({ initial }: { initial: Settings }) {
 
       <div className="flex flex-col gap-6">
         <Card className="flex flex-col gap-6">
+          <h2 className="text-xl font-semibold tracking-tight">Elevator dimensions</h2>
           <Dial
             label="Goal height"
             value={goal}
@@ -256,6 +257,7 @@ export function Calculator({ initial }: { initial: Settings }) {
         </Card>
 
         <Card className="flex flex-col gap-6">
+          <h2 className="text-xl font-semibold tracking-tight">Hardware and rigging</h2>
           <Field>
             <FieldLabel>Kit</FieldLabel>
             <Select

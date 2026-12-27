@@ -179,13 +179,13 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
           <Card
-            className="flex flex-col gap-5 lg:sticky lg:top-20"
+            className="flex flex-col gap-5 lg:sticky lg:top-5"
             aria-live="polite"
           >
             {solution.ok ? (
               <div className="flex flex-col gap-1">
                 <p
-                  className={`text-4xl font-semibold tracking-tight ${made >= 50 ? "text-accent" : "text-destructive"}`}
+                  className={`text-3xl font-bold tracking-tight sm:text-4xl ${made >= 50 ? "text-accent" : "text-destructive"}`}
                 >
                   Scores {made} in 100
                 </p>
@@ -197,7 +197,7 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="text-4xl font-semibold tracking-tight text-destructive">
+                <p className="text-3xl font-bold tracking-tight sm:text-4xl text-destructive">
                   Can&apos;t make this shot
                 </p>
                 <p className="text-sm text-muted-foreground">
@@ -214,13 +214,12 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
               sample={spread ? spread.flights.slice(0, DRAWN) : []}
             />
             <p className="-mt-3 text-xs text-muted-foreground">
-              Drawn to scale. The bold arc is the perfect shot; the faint ones
-              are {DRAWN} of {SHOTS} simulated shots with the variance you set,
-              red where they miss.
+              The bold arc shows the ideal shot. The lighter paths show {DRAWN} of
+              {SHOTS} simulated shots. Dashed red paths miss the goal.
             </p>
 
             {solution.ok ? (
-              <dl className="grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-3">
+              <dl className="grid grid-cols-2 gap-4 rounded-2xl bg-accent-soft p-4 sm:grid-cols-3">
                 <Stat
                   label="Exit speed"
                   value={`${(solution.launch.speed / FOOT).toFixed(1)} ft/s`}
@@ -270,7 +269,7 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
 
           <div className="flex flex-col gap-6">
             <Card className="flex flex-col gap-6">
-              <h3 className="font-medium">Goal</h3>
+              <h3 className="text-xl font-semibold tracking-tight">Goal</h3>
               <Choice
                 label="Opening faces"
                 value={inputs.goalKind}
@@ -319,7 +318,7 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
             </Card>
 
             <Card className="flex flex-col gap-6">
-              <h3 className="font-medium">Shooter</h3>
+              <h3 className="text-xl font-semibold tracking-tight">Shooter</h3>
               <Dial
                 label="Release angle"
                 hint={
@@ -405,7 +404,7 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
 
             <Card className="flex flex-col gap-6">
               <div>
-                <h3 className="font-medium">Variance</h3>
+                <h3 className="text-xl font-semibold tracking-tight">Variance</h3>
                 <p className="text-sm text-muted-foreground">
                   No shooter repeats exactly. Say how far yours wanders and the
                   simulation fires {SHOTS} shots that wander that much.
@@ -437,7 +436,7 @@ export function ShotCalculator({ initial }: { initial: Settings }) {
             </Card>
 
             <Card className="flex flex-col gap-6">
-              <h3 className="font-medium">Ball</h3>
+              <h3 className="text-xl font-semibold tracking-tight">Ball</h3>
               <Field>
                 <FieldLabel>Game piece</FieldLabel>
                 <Select
