@@ -154,21 +154,26 @@ function shopEntries(shop, index, downloads, pattern) {
   // The page that sells only this part describes it better than one that sells fifty.
   const sorted = index.toSorted((a, b) => a.variants.length - b.variants.length);
   const every = new Set(index.flatMap(({ variants }) => variants.filter(real).map(({ number }) => number.trim().toUpperCase())));
-  const stem = (number) => pattern.exec(number)[0].toUpperCase().replace(/[A-Z]$/, "");
+  const stem = (number) => /^[a-z]+-\d{4}/i.exec(number)[0].toUpperCase();
   const stems = new Set([...every].map(stem));
   const numbersIn = (file) => [...file.toUpperCase().matchAll(shop === "andymark" ? /AM-\d{4}/g : /TTB[-_]?\d{4}/g)].map(([one]) => one.replace(/^TTB[-_]?/, "TTB-"));
 
   for (const product of sorted) {
-    if (/bundle/i.test(product.title)) continue;
+    // "Ships from Sydney" repeats a product under numbers for the Australian warehouse.
+    if (/bundle|^ships from sydney/i.test(product.title)) continue;
     const variants = product.variants.filter(real);
     const names = product.files.flatMap(({ url }) => downloads[url] ?? []);
     for (const variant of variants) {
       const number = shop === "andymark" ? variant.number.trim().replace(/^AM-/, "am-") : variant.number.trim().toUpperCase();
       const key = number.toUpperCase();
       if (entries.has(key)) continue;
-      const own = names.filter((file) => numbersIn(file).includes(stem(number)));
+      // An option such as am-5020_45 needs the file with that whole number, not just am-5020.
+      const wanted = number.includes("_")
+        ? new RegExp(`${number.replace(/_/g, "[-_]")}(?![0-9A-Z])`, "i")
+        : null;
+      const own = names.filter((file) => (wanted ? wanted.test(file) : numbersIn(file).includes(stem(number))));
       // Files named for another option on this page belong to that one.
-      const shared = names.filter((file) => !own.includes(file) && !numbersIn(file).some((one) => stems.has(one)));
+      const shared = names.filter((file) => !own.includes(file) && !numbersIn(file).some((one) => one !== stem(number) && stems.has(one)));
       const option = variant.name === "Default Title" ? "" : ` - ${variant.name}`;
       const name = `${product.title}${option}`;
       const kind = category(name, product.type);

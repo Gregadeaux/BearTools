@@ -1,21 +1,30 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
+
 import { plainNumber } from "./search";
 import { openFile } from "./storage";
 import type { Catalog, Note, Part } from "./types";
 import { VENDOR_NAMES } from "./vendors";
 
 const KEEP_MS = 60_000;
-let kept: { catalog: Catalog; until: number } | undefined;
+let kept: { catalog: Catalog; until: number; hash: string } | undefined;
 
 /** Read again after a minute, so a new catalog goes live soon after it is uploaded. */
 export async function loadCatalog(): Promise<Catalog> {
   if (kept && kept.until > Date.now()) return kept.catalog;
   const file = await openFile("catalog.json");
   if (!file) throw new Error("catalog.json is missing");
-  const catalog = (await new Response(file.body).json()) as Catalog;
+  const json = await new Response(file.body).text();
+  const hash = createHash("sha256").update(json).digest("hex");
+  if (kept?.hash === hash) {
+    // The same parts: keep what search has already worked out about them.
+    kept.until = Date.now() + KEEP_MS;
+    return kept.catalog;
+  }
+  const catalog = JSON.parse(json) as Catalog;
   check(catalog);
-  kept = { catalog, until: Date.now() + KEEP_MS };
+  kept = { catalog, until: Date.now() + KEEP_MS, hash };
   return catalog;
 }
 
