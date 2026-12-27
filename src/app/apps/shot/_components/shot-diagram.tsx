@@ -137,6 +137,7 @@ export function ShotDiagram({
               flight.outcome === "made" ? "stroke-accent" : "stroke-destructive"
             }
             strokeWidth={1}
+            strokeDasharray={flight.outcome === "made" ? undefined : "4 3"}
             opacity={flight.outcome === "made" ? 0.22 : 0.45}
           />
         ))}

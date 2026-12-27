@@ -118,12 +118,12 @@ export function DrivePanel({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
       <Card
-        className="flex flex-col gap-5 lg:sticky lg:top-20"
+        className="flex flex-col gap-5 lg:sticky lg:top-5"
         aria-live="polite"
       >
         <div className="flex flex-col gap-1">
           <p
-            className={`text-4xl font-semibold tracking-tight ${good ? "text-accent" : "text-destructive"}`}
+            className={`text-3xl font-bold tracking-tight sm:text-4xl ${good ? "text-accent" : "text-destructive"}`}
           >
             {headline}
           </p>
@@ -148,7 +148,7 @@ export function DrivePanel({
           </p>
         </figure>
 
-        <dl className="grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-4 rounded-2xl bg-accent-soft p-4 sm:grid-cols-3">
           <Stat
             label="Set the flywheel to"
             value={rpm(result.setpoint)}
@@ -190,7 +190,7 @@ export function DrivePanel({
 
       <div className="flex flex-col gap-6">
         <Card className="flex flex-col gap-6">
-          <h3 className="font-medium">Motors</h3>
+          <h3 className="text-xl font-semibold tracking-tight">Motors</h3>
           <Field>
             <FieldLabel>Motor</FieldLabel>
             <Select
@@ -239,7 +239,7 @@ export function DrivePanel({
         </Card>
 
         <Card className="flex flex-col gap-6">
-          <h3 className="font-medium">Flywheel and squeeze</h3>
+          <h3 className="text-xl font-semibold tracking-tight">Flywheel and squeeze</h3>
           <Dial
             label="Moment of inertia"
             hint="Everything on the flywheel shaft added together: the wheels that touch the ball plus any inertia wheel. More loses less speed to each ball and takes longer to spin up."

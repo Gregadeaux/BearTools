@@ -1,0 +1,39 @@
+export const filters = ["All apps", "Build", "Research", "Calculate"] as const;
+export type Filter = (typeof filters)[number];
+type Illustration = {
+  category: Exclude<Filter, "All apps">;
+  image: string;
+  color: string;
+  summary: string;
+};
+
+export const cards: Partial<Record<string, Illustration>> = {
+  bearparts: {
+    category: "Build", image: "BearParts", color: "amber",
+    summary: "Manage the shop queue from DXF upload to finished part.",
+  },
+  robots: {
+    category: "Research", image: "RobotArchive", color: "mint",
+    summary: "Explore CAD, code and build notes from top FRC robots since 2016.",
+  },
+  beartasks: {
+    category: "Build", image: "BearTasks", color: "lilac",
+    summary: "Plan projects, assign work and track deadlines with your team.",
+  },
+  elevator: {
+    category: "Calculate", image: "ElevatorCalculator", color: "blue",
+    summary: "Check reach and stage overlap at your target height.",
+  },
+  shot: {
+    category: "Calculate", image: "ShotCalculator", color: "coral",
+    summary: "Find the flywheel speed and motors for a reliable shot.",
+  },
+  parts: {
+    category: "Research", image: "PartsMCP", color: "lime",
+    summary: "Connect Claude to vendor CAD, dimensions and part numbers.",
+  },
+  batteries: {
+    category: "Build", image: "BatteryHealth", color: "aqua",
+    summary: "Log Battery Beak readings and track each battery’s health over time.",
+  },
+};

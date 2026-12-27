@@ -11,8 +11,8 @@ import {
 } from "../_lib/format";
 import { RESISTANCE_LIMIT, type Battery } from "../_lib/types";
 
-const WIDTH = 640;
-const HEIGHT = 210;
+const WIDTH = 348;
+const HEIGHT = 184;
 const LEFT = 50;
 const RIGHT = 14;
 const TOP = 20;
@@ -160,7 +160,7 @@ export function TrendChart({
               x={LEFT - 8}
               y={y(tick) + 3.5}
               textAnchor="end"
-              className="fill-muted-foreground text-[10px] tabular-nums"
+              className="fill-muted-foreground text-[12px] tabular-nums"
             >
               {tick.toFixed(METRICS[metric].digits)}
             </text>
@@ -172,7 +172,7 @@ export function TrendChart({
             x={x(tick)}
             y={HEIGHT - 8}
             textAnchor={index === 0 ? "start" : index === 3 ? "end" : "middle"}
-            className="fill-muted-foreground text-[10px]"
+            className="fill-muted-foreground text-[12px]"
             suppressHydrationWarning
           >
             {formatDay(tick)}
@@ -246,7 +246,7 @@ export function TrendChart({
             x={WIDTH - RIGHT}
             y={y(guide) - 5}
             textAnchor="end"
-            className="fill-muted-foreground stroke-background text-[10px] [paint-order:stroke]"
+            className="fill-muted-foreground stroke-background text-[12px] [paint-order:stroke]"
             strokeWidth={4}
           >
             Competition guide {guide.toFixed(3)} Ω

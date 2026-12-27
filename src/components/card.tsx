@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 export function Card({ className = "", ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={`rounded-ui border border-border bg-background p-5 ${className}`}
+      className={`min-w-0 rounded-[20px] border border-border bg-background p-4 sm:p-6 ${className}`}
       {...props}
     />
   );
