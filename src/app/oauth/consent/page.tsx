@@ -50,8 +50,8 @@ async function Consent({ searchParams }: Pick<PageProps<"/oauth/consent">, "sear
     <>
       <Message title={place === "claude" ? "Connect Claude?" : "Connect Claude Code?"}>
         {place === "claude"
-          ? "Claude will be able to look up parts and download their CAD files as you. It also sees your name and email, and nothing else."
-          : "A program on this computer will be able to look up parts and download their CAD files as you. It also sees your name and email, and nothing else."}
+          ? "Claude will be able to look up parts and download their CAD files, and read the robot archive, including teams' documents, as you. It also sees your name and email, and nothing else."
+          : "A program on this computer will be able to look up parts and download their CAD files, and read the robot archive, including teams' documents, as you. It also sees your name and email, and nothing else."}
       </Message>
       <p className="text-sm">
         Signed in as <strong className="font-medium">{member.name}</strong>. Only allow this if you

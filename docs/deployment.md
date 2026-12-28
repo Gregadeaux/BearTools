@@ -91,7 +91,7 @@ The first request after a quiet spell can take a few seconds, or fail once with 
 
 `/robots` is a separate Fly app, `beartools-robots`, with its own code and private storage. `src/proxy.ts` checks that the visitor is an approved member and passes every address under `/robots` on to it, so it looks like part of this site. BearTools holds none of its files, and a problem in one does not stop the other.
 
-The archive answers only requests that carry the secret `ROBOT_ARCHIVE_KEY`, 32 characters or more. Set the same value on both apps. If they differ, `/robots` shows a page saying that the archive opens through BearTools. `ROBOT_ARCHIVE_URL` changes the archive's address, for example while testing.
+The archive answers only requests that carry the secret `ROBOT_ARCHIVE_KEY`, 32 characters or more. Set the same value on both apps. If they differ, `/robots` shows a page saying that the archive opens through BearTools. `ROBOT_ARCHIVE_URL` changes the archive's address, for example while testing. The Parts Library's MCP tools for robots read the archive with the same key.
 
 ## Sign-in
 

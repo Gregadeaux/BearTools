@@ -19,6 +19,11 @@ export default function Page() {
             </li>
           ))}
         </ul>
+        <p>
+          It can also research the <a href="/robots">Robot Archive</a>: find top robots by season,
+          mechanism or team, and read their technical binders. Try “Design an elevator based on the
+          best elevators in 2023”.
+        </p>
       </Card>
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">Connect Claude</h2>
