@@ -5,6 +5,8 @@ import { loadApprovals } from "./approvals";
 import { loadCatalog, notesFor } from "./catalog";
 import { baseNumber, search, type Match } from "./search";
 import { fileSize } from "./storage";
+import { callRobotTool, ROBOT_TOOLS } from "./robots";
+import { ToolError } from "./tool-error";
 import type { Part } from "./types";
 import { VENDOR_NAMES } from "./vendors";
 
@@ -50,10 +52,8 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
+  ...ROBOT_TOOLS,
 ];
-
-/** A problem the caller can fix, such as a part that isn't in the library. */
-export class ToolError extends Error {}
 
 function text(args: unknown, name: string): string {
   const value = (args as Record<string, unknown> | undefined)?.[name];
@@ -127,6 +127,10 @@ async function describe(request: Request, part: Part) {
 }
 
 export async function callTool(request: Request, name: string, args: unknown) {
+  // First, so that robots work without the parts catalog, and parts without the robot archive.
+  const robots = await callRobotTool(name, args);
+  if (robots) return robots;
+
   const { parts } = await loadCatalog();
 
   if (name === "search_parts") {

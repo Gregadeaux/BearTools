@@ -4,7 +4,7 @@ export default defineApp({
   slug: "parts",
   name: "Parts Library",
   description:
-    "Gives Claude real vendor parts by number or description: CAD, dimensions and advice.",
+    "Gives Claude real vendor parts (CAD, dimensions and advice) and the robot archive to research.",
   accent: "violet",
   status: "draft",
   usesDatabase: true,

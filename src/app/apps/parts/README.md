@@ -1,6 +1,6 @@
 # Parts Library
 
-Gives Claude real vendor parts while it designs: dimensions, mounting points, advice and STEP files. Claude reaches it through MCP, the standard way to give an AI assistant tools.
+Gives Claude real vendor parts while it designs: dimensions, mounting points, advice and STEP files. Claude reaches it through MCP, the standard way to give an AI assistant tools. The same address lets Claude research the robot archive, so it can learn from top robots and then design with real parts.
 
 ## The repository is public; the library is not
 
@@ -20,12 +20,18 @@ data/parts/
 | --- | --- |
 | `search_parts` | Finds parts by number or description: `WCP-0940`, `kraken x60`, `1.125 hex bearing`. Fractions work, and it can be limited to one vendor. |
 | `get_part` | Everything about one part, with STEP links that work for 30 minutes. A description works if it fits exactly one part; otherwise it answers with the candidates instead of guessing. |
+| `search_robots` | Finds robots by season, team, mechanism, drivetrain, rank, keywords, and whether we have CAD, a binder or code. With a mechanism, each result includes our notes on it. |
+| `get_robot` | Everything useful on one robot, such as `2023-254`: mechanisms with sources, results, CAD notes and links. |
+| `read_robot_document` | Lists, searches or reads the text of a robot's technical binder, by page. |
+
+The robot tools read the [robot archive](../../../../docs/deployment.md#the-robot-archive-at-robots) over the network, with the secret `ROBOT_ARCHIVE_KEY`. If it is down, they say so and the parts tools keep working. They give links to CAD, not CAD files. Keywords search names, robot types and tags, not the mechanism notes. A few documents have no text that the tools can read.
 
 ## Run it
 
 1. Put `PARTS_KEY=` and the output of `openssl rand -hex 32` in `.env.local`. This shared key saves you from signing in locally.
 2. Get the private `parts` folder from a mentor and put it in `data/`.
-3. `npm run dev`, then connect Claude Code:
+3. For the robot tools, set `ROBOT_ARCHIVE_KEY`, and `ROBOT_ARCHIVE_URL` if you run a copy of the archive. The other tools work without them.
+4. `npm run dev`, then connect Claude Code:
 
    ```bash
    claude mcp add --transport http parts http://localhost:3000/apps/parts/mcp --header "Authorization: Bearer YOUR_KEY"
@@ -78,7 +84,11 @@ Upload it, and the live site picks it up within a minute. A mistake in it (a dup
 - `_lib/catalog.ts`: reads and checks the catalog.
 - `_lib/vendors.ts`: the vendors we take parts from. Add a new vendor here first.
 - `_lib/search.ts`: search by number or description.
-- `_lib/tools.ts`: the two tools.
+- `_lib/tools.ts`: the two parts tools, and the list of all tools.
+- `_lib/robots.ts`: the three robot tools.
+- `_lib/robot-archive.ts`: reads the robot archive over the network.
+- `_lib/documents.ts`: splits a document's text into pages.
+- `_lib/tool-error.ts`: a problem that Claude is told about.
 - `_lib/storage.ts`: reads files from the bucket, or from the local folder.
 - `_lib/s3.ts`: signs requests to the bucket.
 - `_tools/upload.mjs`: copies the library to the bucket.
