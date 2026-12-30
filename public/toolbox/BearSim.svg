@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" stroke="#212725" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <title>BearSim</title>
+  <ellipse cx="150" cy="149" rx="94" ry="7" fill="#141819" opacity=".13" stroke="none"/>
+  <path d="M46 62h35M29 77h42M48 92h14M218 41l10-11M225 51l16-4" fill="none"/>
+  <path d="M64 24q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12ZM255 81q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10Z" fill="#ffcd55"/>
+  <g transform="rotate(-9 150 84)">
+    <path d="M94 105v14q0 5 6 5h14v-19m70 2v16h17q5 0 5-5v-13" fill="#364151"/>
+    <path d="M94 91V34h13v57m73-1V31h13v59" fill="#d3dce3"/>
+    <path d="M104 43h81v11h-81zM101 81l74-42 5 9-74 42z" fill="#fff8df"/>
+    <path d="M151 42v-17" stroke-width="4"/>
+    <rect x="144" y="15" width="14" height="15" rx="4" fill="#ff755a"/>
+    <path d="M141 30h20"/>
+    <path d="M88 84V49l14-10h93l11 12v33Z" fill="#284880"/>
+    <rect x="88" y="50" width="108" height="39" rx="10" fill="#4875cf"/>
+    <rect x="99" y="57" width="86" height="27" rx="12" fill="#202e40"/>
+    <path d="M120 66v9m43-9v9" stroke="#90f7df" stroke-width="7"/>
+    <path d="M79 89l15-8h115l11 9v17l-12 8H79Z" fill="#24457a"/>
+    <rect x="79" y="89" width="129" height="26" rx="5" fill="#4875cf"/>
+    <path d="M86 95h114" stroke="#97c4ff"/>
+  </g>
+  <g transform="translate(154 111) rotate(7)">
+    <path d="M-58-13q8-22 29-15h58q22-7 29 15l13 43q3 16-11 17-10 1-30-23h-60q-20 24-30 23-14-1-11-17Z" fill="#9eacbc"/>
+    <path d="M-58-18q8-20 29-15h58q22-5 29 15L70 24q4 16-10 17-10 1-30-23h-60q-20 24-30 23-14-1-10-17Z" fill="#fff8df"/>
+    <path d="M-44-21h10v9h9v10h-9v9h-10v-9h-9v-10h9Z" fill="#384456"/>
+    <circle cx="38" cy="-18" r="5" fill="#ffc751"/><circle cx="49" cy="-7" r="5" fill="#ff755a"/>
+    <circle cx="27" cy="-7" r="5" fill="#6699ed"/><circle cx="38" cy="4" r="5" fill="#62d9b0"/>
+    <path d="M-6-15H6" stroke-width="5"/>
+    <g fill="#4b5868"><circle cx="-15" cy="6" r="8"/><circle cx="15" cy="6" r="8"/></g>
+  </g>
+</svg>

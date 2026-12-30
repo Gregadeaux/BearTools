@@ -8,6 +8,10 @@ type Illustration = {
 };
 
 export const cards: Partial<Record<string, Illustration>> = {
+  bearsim: {
+    category: "Build", image: "BearSim", color: "blue",
+    summary: "Practice driving and test match strategies with your team over LAN.",
+  },
   bearparts: {
     category: "Build", image: "BearParts", color: "amber",
     summary: "Manage the shop queue from DXF upload to finished part.",
