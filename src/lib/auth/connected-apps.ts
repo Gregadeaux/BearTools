@@ -10,7 +10,7 @@ import { publicOrigin } from "./server";
  */
 
 /** MCP addresses people can connect. src/proxy.ts must let these through, because they check the token themselves. */
-const MCP_PATHS = ["/apps/parts/mcp"];
+const MCP_PATHS = ["/apps/parts/mcp", "/apps/shop-world/mcp"];
 
 const METADATA = "/.well-known/oauth-protected-resource";
 

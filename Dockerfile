@@ -17,6 +17,8 @@ FROM base AS run
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# Gives memory back after large requests. Without it, many at once can use up the machine's 512 MB.
+ENV MALLOC_ARENA_MAX=2
 # The standalone output holds the server and only the node_modules it needs.
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static

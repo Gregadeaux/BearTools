@@ -16,10 +16,10 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 /**
- * Addresses Claude opens for the Parts Library. Claude has no cookie, so they check its token
+ * Addresses Claude opens for the Parts Library and Shop World. Claude has no cookie, so they check its token
  * or a signed link themselves, and refuse everyone else.
  */
-const CHECKS_ITSELF = /^\/apps\/parts\/(?:mcp(?:\/[^/]+)?|files\/[^/]+)$/;
+const CHECKS_ITSELF = /^\/apps\/(?:parts\/(?:mcp(?:\/[^/]+)?|files\/[^/]+)|shop-world\/mcp)$/;
 
 /** Tells Claude where to sign in. It holds nothing private. */
 const SIGN_IN_INFO = "/.well-known/oauth-protected-resource/";
