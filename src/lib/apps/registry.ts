@@ -4,6 +4,7 @@ import batteries from "@/app/apps/batteries/manifest";
 import shot from "@/app/apps/shot/manifest";
 import parts from "@/app/apps/parts/manifest";
 import shopWorld from "@/app/apps/shop-world/manifest";
+import bearsim from "@/app/apps/bearsim/manifest";
 
 /**
  * Every mini-app, in the order the sidebar and overview show them.
@@ -15,6 +16,7 @@ export const apps: AppManifest[] = [
   shot,
   parts,
   shopWorld,
+  bearsim,
   // new-app:insert (keep this line; the generator adds apps above it)
   {
     slug: "robots",
