@@ -5,14 +5,19 @@ export type MapView = {
   zoom(by: number): void;
   /** Shows all of these boxes. `room`: pixels on the right that something else covers. */
   fit(boxes: Iterable<Box>, room: number, max?: number): void;
-  /** Where the sheet starts when an idea opens. */
-  open(boxes: Map<string, Box>, first: Box, room: number): void;
+  /**
+   * Where the sheet starts when an idea opens. `first`: what has to be free to read and press.
+   * `covered`: pixels at the bottom that buttons are on top of.
+   */
+  open(boxes: Map<string, Box>, first: Box[], covered: number): void;
   /** Moves just enough to keep this box in sight. */
   reveal(box: Box, room: number): void;
   dispose(): void;
 };
 
 const WIDE = 720;
+/** Below where you are. */
+const TOP = 76;
 /** Things on the sheet that need their own drags and presses. */
 const OWN = "button:not(.sw-open), input, a, canvas, [popover], [role=menu], [role=dialog]";
 
@@ -131,16 +136,21 @@ export function makeMapView(frame: HTMLElement, sheet: HTMLElement): MapView {
   return {
     zoom: (by) => zoomAt(by),
     fit,
-    open(boxes, first, room) {
-      if (frame.clientWidth <= WIDE) {
-        fit([first], room, 0.9);
-        return;
+    open(boxes, first, covered) {
+      const isNarrow = frame.clientWidth <= WIDE;
+      const isTouch = window.matchMedia("(pointer: coarse)").matches;
+      const least = isNarrow || isTouch ? 0.8 : 0.62;
+      const bottom = Math.max(...first.map((box) => box.y + box.h));
+      const width = Math.max(...first.map((box) => box.w));
+      const free = frame.clientHeight - TOP - covered;
+      fit(boxes.values(), 0, 0.85);
+      if (scale < least || isNarrow) {
+        scale = isNarrow ? Math.min(0.9, (frame.clientWidth - 44) / width, Math.max(least, free / bottom)) : least;
+        x = isNarrow ? (frame.clientWidth - width * scale) / 2 : 26;
+        y = TOP;
       }
-      fit(boxes.values(), room, 0.85);
-      if (scale >= 0.62) return;
-      scale = 0.62;
-      x = 26;
-      y = 76;
+      // Rather the end of a long card and the votes than its start: the title is at the top of the page too.
+      y = Math.min(y, TOP + free - bottom * scale);
       show();
     },
     reveal(box, room) {

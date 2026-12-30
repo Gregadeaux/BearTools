@@ -6,10 +6,11 @@ import { areaTint, KINDS, type Piece } from "../_lib/types";
 import { CardMenu } from "./card-menu";
 import { FaceLink, SiteLink } from "./idea-card";
 import { Picture } from "./picture";
-import { AnyReply, sortReplies, Take, useFirstReplies } from "./replies";
+import { AnyReply, Take } from "./replies";
 import { useShopNow, useTools, type Making } from "./shop-context";
 import { SpinBlock } from "./spin-block";
 import { StanceVote, VoteBar } from "./stance";
+import { useReplyList } from "./use-reply-list";
 import { dateWord, momentWord, nameOf, stepOf } from "../_lib/words";
 
 const STEPS = ["Idea", "Model", "Block"];
@@ -20,8 +21,7 @@ const FEW = 3;
 export function IdeaPanel({ piece, onClose }: { piece: Piece; onClose(): void }) {
   const { family } = useShopNow();
   const { names, ask } = useTools();
-  const replies = sortReplies(piece.replies);
-  const first = useFirstReplies(replies, FEW);
+  const { list: replies, first, still } = useReplyList(piece.replies, FEW);
   const step = stepOf(piece, family);
   const isFace = piece.kind === "video" || piece.kind === "onshape";
 
@@ -70,7 +70,7 @@ export function IdeaPanel({ piece, onClose }: { piece: Piece; onClose(): void })
       <StanceVote pieceId={piece.id} title={piece.title} votes={piece.votes} />
       <AnyReply pieceId={piece.id} />
       {replies.length > 0 && (
-        <ul className="sw-takes">
+        <ul className="sw-takes" {...still}>
           {first.map((reply) => (
             <Take key={reply.id} reply={reply} />
           ))}

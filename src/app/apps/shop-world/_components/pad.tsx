@@ -5,10 +5,14 @@ import {
 } from "@ui-sdk/react/dialog";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack } from "@ui-sdk/react/progress";
 import { Button } from "@ui-sdk/react/button";
-import type { FormEvent, ReactNode } from "react";
+import { useRef, type FormEvent, type ReactNode } from "react";
 import type { Piece } from "../_lib/types";
 import { Trouble } from "./trouble";
 import { useSending } from "./use-sending";
+
+const FIELDS = ["input", "textarea", "select-trigger", "file-input-trigger", "radio"]
+  .map((name) => `[data-slot="${name}"]`)
+  .join();
 
 /** The box every question is asked in. While there is something in it to lose, only its Close button closes it. */
 export function Pad({
@@ -20,10 +24,16 @@ export function Pad({
   onClose(): void;
   children: ReactNode;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  /** What the dialog is about, and not its Close button. */
+  const firstField = () =>
+    box.current?.querySelector<HTMLElement>(FIELDS) ??
+    box.current?.querySelector<HTMLElement>(":scope > :not(header) [data-slot='button']") ??
+    null;
   return (
     <Dialog open dismissible={!keep} onOpenChange={(open) => !open && onClose()}>
       <DialogBackdrop />
-      <DialogContent className="sw-pad" data-size={size}>
+      <DialogContent ref={box} className="sw-pad" data-size={size} initialFocus={size === "all" ? "content" : firstField}>
         <header>
           <DialogTitle>{title}</DialogTitle>
           <DialogClose className="sw-plain">Close</DialogClose>

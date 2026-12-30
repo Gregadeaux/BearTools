@@ -91,8 +91,14 @@ export default function ShopWorld({ start, openFlags: counted }: { start: Start;
   );
   const shownKin = useMemo(() => (shown?.pieces === pieces ? kin : family(shown?.pieces ?? [])), [shown, pieces, kin]);
 
-  const card = spot.kind === "idea" ? kin.get(spot.id) : undefined;
+  const wanted = spot.kind === "idea" ? kin.get(spot.id) : undefined;
+  /** Someone can take the card away that is open beside the map. Then its idea is still there to look at. */
+  const [lastOpen, setLastOpen] = useState<{ card: number; root: number } | null>(null);
+  const card = wanted ?? (spot.kind === "idea" && lastOpen?.card === spot.id ? kin.get(lastOpen.root) : undefined);
   const root = card && kin.root(card);
+  if (wanted && root && (lastOpen?.card !== wanted.id || lastOpen.root !== root.id))
+    setLastOpen({ card: wanted.id, root: root.id });
+  const isCardGone = root !== undefined && !wanted;
   const areaId = root?.areaId ?? (spot.kind === "area" ? spot.id : undefined);
   const area = data?.areas.find(({ id }) => id === areaId) ?? null;
   const isLost = isHere && (spot.kind === "area" || spot.kind === "idea") && !area;
@@ -152,12 +158,26 @@ export default function ShopWorld({ start, openFlags: counted }: { start: Start;
     if (isLost) stepBack();
   }, [area, isLost]);
 
+  const closePanel = useEffectEvent(() => {
+    if (!data || !root) return;
+    say("That card was taken away.");
+    swap({ spot: { kind: "idea", id: root.id }, shopId: data.shop.id });
+  });
+  useEffect(() => {
+    if (isCardGone) closePanel();
+  }, [isCardGone]);
+
+  /* An idea is flat. Someone who came by its link only gets the 3D when they walk into the shop. */
+  const [wantsWorld, setWantsWorld] = useState(false);
+  if (!wantsWorld && spot.kind !== "idea") setWantsWorld(true);
+  const hasWorld = wantsWorld && !noWorld;
+
   /* The world says where your bear is. Without one, the page does. */
   const loadedShop = data?.shop.id;
   useEffect(() => {
-    if (noWorld && place && loadedShop !== undefined)
+    if (!hasWorld && place && loadedShop !== undefined)
       move({ shopId: loadedShop, place, x: 0, z: 0, toX: 0, toZ: 0 });
-  }, [noWorld, place, loadedShop, move]);
+  }, [hasWorld, place, loadedShop, move]);
 
   /* The server counts the flags with the page. After that the stream says when it changes. */
   useEffect(() => applyFlags(counted.open), [counted, applyFlags]);
@@ -222,8 +242,9 @@ export default function ShopWorld({ start, openFlags: counted }: { start: Start;
   useEffect(() => {
     if (asked) return;
     const { activeElement } = document;
-    if (opener.current?.isConnected && (!activeElement || activeElement === document.body))
-      opener.current.focus({ preventScroll: true });
+    if (opener.current && (!activeElement || activeElement === document.body))
+      // The button can be gone, together with the card it was on.
+      (opener.current.isConnected ? opener.current : frame.current)?.focus({ preventScroll: true });
     opener.current = null;
   }, [asked]);
 
@@ -279,7 +300,7 @@ export default function ShopWorld({ start, openFlags: counted }: { start: Start;
           role="region"
         >
           <h1 className="sr-only">Shop World</h1>
-          {!noWorld && (
+          {hasWorld && (
             <div className="sw-fill" inert={spot.kind === "idea" || spot.kind === "bench"}>
               <WorldView
                 me={me}

@@ -1373,6 +1373,39 @@
     }
   }
 
+  /* Six in a row, or two rows of three. */
+  @container (max-width: 1180px) {
+    .sw [data-slot="tabs-list"].sw-tabs > [data-slot="tabs-tab"] {
+      flex: 1 0 30%;
+    }
+  }
+
+  /* The bar in the middle would be on top of them. */
+  @media (max-width: 1020px) {
+    .sw-zoom {
+      bottom: 84px;
+    }
+  }
+
+  /* Fingers need more to press than there is to see. */
+  @media (pointer: coarse) {
+    .sw-take [data-slot="toggle"],
+    .sw-take [data-slot="button"].sw-plain,
+    .sw [data-slot].sw-more {
+      position: relative;
+      min-width: 48px;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -14px -3px -7px;
+      }
+    }
+    .sw-card [data-slot].sw-more::after {
+      inset: -12px;
+    }
+  }
+
   @media (max-width: 720px) {
     .sw-hint:not([data-always]) {
       display: none;
@@ -1380,9 +1413,6 @@
     .sw-dock > [data-slot] {
       padding: 0 10px;
       font-size: 15px;
-    }
-    .sw-zoom {
-      bottom: 84px;
     }
     .sw-here {
       right: auto;
@@ -1425,7 +1455,6 @@
       margin: 0;
     }
     .sw [data-slot="tabs-list"].sw-tabs > [data-slot="tabs-tab"] {
-      flex: 1 0 30%;
       min-height: 40px;
       padding: 0 6px;
     }

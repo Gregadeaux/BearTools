@@ -18,16 +18,6 @@ import { momentWord, nameOf, overWord } from "../_lib/words";
 
 export const REPLY_ORDER = Object.keys(REPLY_KINDS) as ReplyKind[];
 
-/** Most agreed with first, then the oldest. Everyone sees the same order. */
-export const sortReplies = (replies: Reply[]) =>
-  [...replies].sort((a, b) => b.votes.length - a.votes.length || a.at - b.at || a.id - b.id);
-
-/** The first few, and what you just wrote wherever it ended up, so you can see it arrived. */
-export function useFirstReplies(sorted: Reply[], few: number): Reply[] {
-  const { me, openedAt } = useTools();
-  return sorted.filter(({ by, at }, index) => index < few || (by === me.id && at > openedAt));
-}
-
 /** One reply. `onBoard`: the card that was made from it can be opened. */
 export const Take = memo(function Take({
   reply, full = false, onBoard = false,
@@ -78,7 +68,8 @@ export const Take = memo(function Take({
         <Toggle
           pressed={reply.votes.includes(me.id)}
           onPressedChange={(_, details) => {
-            if (isSecondTap(`agree ${reply.id}`)) details.cancel();
+            // Whichever reply it lands on: the first press can have moved things.
+            if (isSecondTap("agree")) details.cancel();
             else void actions.agree(reply.id);
           }}
           aria-label={`Agree, ${reply.votes.length} so far`}

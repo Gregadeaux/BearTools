@@ -9,6 +9,9 @@ const STORE = "shop-world-seen-notices";
 const MOST = 100;
 const THINGS = { piece: "card", reply: "reply", build: "robot" } as const;
 
+/** Someone's words as a sentence, with a period only when they didn't end it themselves. */
+const quote = (text: string) => (/[.!?…]$/.test(text) ? `“${text}”` : `“${text}”.`);
+
 const keyOf = ({ kind, id, at }: Notice) => `${kind} ${id} ${at}`;
 
 function readSeen(): string[] {
@@ -41,7 +44,8 @@ export function Notices({ notices }: { notices: Notice[] }) {
       {notice && (
         <div className="sw-notice">
           <p>
-            A lead hid your {THINGS[notice.kind]}: “{notice.text}”.{notice.why && ` They said: “${notice.why}”.`} Be kind.
+            A lead hid your {THINGS[notice.kind]}: {quote(notice.text)}
+            {notice.why && ` They said: ${quote(notice.why)}`} Be kind.
           </p>
           <Button className="sw-plain" onClick={dismiss}>
             Got it

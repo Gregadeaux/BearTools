@@ -15,7 +15,7 @@ import { firstRobot, readBuild, toBuildParts, type Parts } from "./robot";
 import type { BenchScene, Verdict } from "./scene";
 import { Shelf } from "./shelf";
 import { Numbers, Origin, PickedBlock } from "./side";
-import { useTaps } from "./use-taps";
+import { useSingleTaps, useTaps } from "./use-taps";
 import { keepVisit, lastVisit, type Visit } from "./visit";
 
 export type BenchProps = {
@@ -57,6 +57,7 @@ function ShopBench({ shop, me, data, people, onOpenIdea, onClose, onBuild }: Ben
   const host = useRef<HTMLDivElement>(null);
 
   const tap = useTaps();
+  useSingleTaps();
   const running = wantsRun ?? !calm;
   const on = useMemo(() => toBuildParts(parts, knobs), [parts, knobs]);
   const kin = useMemo(() => family(data.pieces), [data.pieces]);

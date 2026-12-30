@@ -122,7 +122,10 @@ export function PictureDialog({ areaId, from, onClose }: Props) {
   const { add, part } = useAdd(areaId, from, onClose);
   const [picture, setPicture] = useState<{ blob: Blob; url: string } | null>(null);
   const [problem, setProblem] = useState("");
-  const [title, setTitle] = useState("");
+  /** Null until someone types one. Until then it is the name of the file. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const [fileName, setFileName] = useState("");
+  const title = typed ?? fileName;
   const [body, setBody] = useState("");
 
   useEffect(() => () => {
@@ -135,7 +138,8 @@ export function PictureDialog({ areaId, from, onClose }: Props) {
     try {
       const blob = await shrinkPicture(file);
       setPicture({ blob, url: URL.createObjectURL(blob) });
-      setTitle((before) => before || file.name.replace(/\.\w+$/, "").slice(0, LIMITS.title));
+      setFileName(file.name.replace(/\.\w+$/, "").slice(0, LIMITS.title));
+      setTyped((before) => before || null);
     } catch {
       setProblem(
         (await isPicture(file))
@@ -173,7 +177,7 @@ export function PictureDialog({ areaId, from, onClose }: Props) {
           most={LIMITS.title}
           placeholder="What are we looking at?"
           value={title}
-          onChange={setTitle}
+          onChange={setTyped}
         />
         <TextField label="Say more, if you like" rows={2} most={LIMITS.body} value={body} onChange={setBody} />
         <Sending part={part} />

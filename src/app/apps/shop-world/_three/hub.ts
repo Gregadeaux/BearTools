@@ -20,6 +20,21 @@ const GAP = 2;
 const ENDS = 7.5;
 /** How much floor a bear and its name hide behind them. */
 const HIDES = 5;
+/** Half a bear, and a little air. */
+const HALF_BEAR = 1.2;
+/** Where the camera looks, and from which side. */
+const LOOK_Y = 1.6;
+const YAW = 0.12;
+/** The camera is at least and at most this far away, on any screen. */
+const FARS = [36, 160];
+/** A phone shows this much floor in front of where the camera looks. */
+const PHONE_FRONT = 13;
+
+/** How wide the text in a circle is. */
+const textWidth = (radius: number) => Math.min(8, radius * 1.75);
+
+/** Something tall that a bear can stand behind. */
+type Screen = { x: number; z: number; half: number; top: number };
 
 const rim = share(new MeshBasicMaterial({ color: INK }));
 const glow = share(new MeshBasicMaterial({ color: "#fff8e2", transparent: true, opacity: 0.8 }));
@@ -86,6 +101,7 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
   const spots: Spot[] = [];
   const pedestals: Pedestal[] = [];
   const growing: Group[] = [];
+  const doorways: Screen[] = [];
   let alive = true;
 
   const depth = front - WALL_Z;
@@ -136,6 +152,7 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
     const board = { width: wide ? Math.min(radius * 1.9, doorWidth + 3.6) : doorWidth + 1.2, height: wide ? 1.9 : 1.5 };
     for (const side of [-1, 1]) still.add(box(0.5, 5, 0.5, deep, x + (side * doorWidth) / 2, 2.5, doorZ));
     const boardY = 4.75 + board.height / 2;
+    doorways.push({ x, z: doorZ, half: board.width / 2, top: 4.75 + board.height });
     still.add(box(board.width, board.height, 0.7, deep, x, boardY, doorZ));
     const name = picture(board.width - 0.3, board.height - 0.2, 512, (pen, w, h) => {
       pen.fillStyle = "#fff";
@@ -165,7 +182,7 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
 
     // Painted a bit long, like the words on a road, because everyone sees them from the side.
     const room = stand || favorite ? { from: 2.6, to: radius - 0.5 } : { from: -radius * 0.2, to: radius * 0.75 };
-    const text = { width: Math.min(8, radius * 1.75), depth: Math.min(3.2, room.to - room.from) };
+    const text = { width: textWidth(radius), depth: Math.min(3.2, room.to - room.from) };
     const count = picture(text.width, text.depth, 512, (pen, w, h) => {
       const unit = w / text.width;
       const write = (words: string, size: number, weight: number, y: number, space: number) => {
@@ -221,20 +238,39 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
     : booth
       ? { ...booth.spot.door, spots: 7 }
       : { x: !first ? 0 : circles.length > 1 ? first.x + first.radius + GAP / 2 : -first.radius - 1.6, z: 5.6, spots: 11 };
+  const lookZ = circles.length > ONE_ROW ? 7 : 0.5;
+  const pitch = circles.length > ONE_ROW ? 0.62 : 0.5;
+  const eye = (lookX: number, far: number) => ({
+    x: lookX + Math.sin(YAW) * Math.cos(pitch) * far,
+    y: LOOK_Y + Math.sin(pitch) * far,
+    z: lookZ + Math.cos(YAW) * Math.cos(pitch) * far,
+  });
+  /** Whether a doorway is between your bear and the camera, on any screen. The camera goes along with your bear all the way, or not at all, or in between. */
+  const hidden = (x: number, z: number) =>
+    FARS.flatMap((far) => [eye(0, far), eye(x, far)]).some((from) =>
+      doorways.some((one) => {
+        const part = (one.z - z) / (from.z - z);
+        return part > 0 && from.y * part < one.top && Math.abs(x + (from.x - x) * part - one.x) < one.half + HALF_BEAR;
+      }),
+    );
   const start = {
     ...near,
     free: (x: number, z: number) =>
       // Not behind the doorways, unless you come out of a side room there.
       z > Math.min(0, near.z - 1) &&
+      // Farther to the front, a phone has its bar.
+      z < lookZ + PHONE_FRONT &&
       // Nor out by the walls, where a phone shows nothing but floor.
       (home || booth || circles.length < 2 || (x > circles[0].x && x < circles[circles.length - 1].x)) &&
+      (circles.length !== 1 || Math.abs(x) < circles[0].radius + 4) &&
       circles.every(
         (one) =>
           Math.hypot(x - one.x, z - one.z) > one.radius + 0.9 &&
           // Right in front of a circle, a bear and its name hide the text.
-          (Math.abs(x - one.x) > one.radius * 0.9 || z < one.z || z > one.z + one.radius + HIDES),
+          (Math.abs(x - one.x) > textWidth(one.radius) / 2 + HALF_BEAR || z < one.z || z > one.z + one.radius + HIDES),
       ) &&
-      booths.every(({ spot }) => Math.hypot(x - spot.door.x, z - spot.door.z) > 2),
+      booths.every(({ spot }) => Math.hypot(x - spot.door.x, z - spot.door.z) > 2) &&
+      !hidden(x, z),
   };
 
   const edgeX = width / 2;
@@ -246,12 +282,12 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
     spots,
     view: {
       follow: 0.03,
-      y: 1.6,
-      z: circles.length > ONE_ROW ? 7 : 0.5,
+      y: LOOK_Y,
+      z: lookZ,
       far: 45,
       slimFar: 46,
-      yaw: 0.12,
-      pitch: circles.length > ONE_ROW ? 0.62 : 0.5,
+      yaw: YAW,
+      pitch,
       keep: {
         points: [
           new Vector3(-edgeX, 8.4, WALL_Z), new Vector3(edgeX, 8.4, WALL_Z),

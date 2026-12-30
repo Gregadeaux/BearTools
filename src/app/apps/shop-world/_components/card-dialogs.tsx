@@ -9,13 +9,14 @@ import {
 import { useEffect, useState } from "react";
 import { BLOCKS } from "../_lib/blocks";
 import {
-  LIMITS, REPLY_KINDS, type Area, type Piece, type Shop, type ShopData, type Target,
+  LIMITS, REPLY_KINDS, type Area, type Piece, type ReplyKind, type Shop, type ShopData, type Target,
 } from "../_lib/types";
 import { Pad, PadForm } from "./pad";
-import { QuickReply, REPLY_ORDER, sortReplies, Take } from "./replies";
+import { QuickReply, REPLY_ORDER, Take } from "./replies";
 import { useShopNow, useTools } from "./shop-context";
 import { TextField } from "./text-field";
 import { Trouble } from "./trouble";
+import { useReplyList } from "./use-reply-list";
 import { useSending } from "./use-sending";
 import { many, peopleCount } from "../_lib/words";
 
@@ -190,39 +191,42 @@ export function CarryDialog({ piece, onClose }: { piece: Piece; onClose(): void 
 
 /** Everyone's replies to one card, side by side. */
 export function AllReplies({ piece, onClose }: { piece: Piece; onClose(): void }) {
-  const { family } = useShopNow();
-  const replies = sortReplies(piece.replies);
   return (
     <Pad title={piece.title} size="all" onClose={onClose}>
       <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)] gap-3">
         <p>
-          {peopleCount(piece)} weighed in, with {many(replies.length, "reply", "replies")}
+          {peopleCount(piece)} weighed in, with {many(piece.replies.length, "reply", "replies")}
         </p>
         <Trouble />
         <div className="sw-cols">
-          {REPLY_ORDER.map((kind) => {
-            const list = replies.filter((reply) => reply.kind === kind);
-            return (
-              <section key={kind}>
-                <h3>
-                  {REPLY_KINDS[kind].many} <span>{list.length}</span>
-                </h3>
-                <QuickReply pieceId={piece.id} kind={kind} />
-                <ul className="sw-takes">
-                  {list.map((reply) => (
-                    <Take
-                      key={reply.id}
-                      reply={reply}
-                      full
-                      onBoard={reply.cardId !== null && family.get(reply.cardId) !== undefined}
-                    />
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
+          {REPLY_ORDER.map((kind) => (
+            <RepliesOf key={kind} piece={piece} kind={kind} />
+          ))}
         </div>
       </div>
     </Pad>
+  );
+}
+
+function RepliesOf({ piece, kind }: { piece: Piece; kind: ReplyKind }) {
+  const { family } = useShopNow();
+  const { list, still } = useReplyList(piece.replies.filter((reply) => reply.kind === kind));
+  return (
+    <section>
+      <h3>
+        {REPLY_KINDS[kind].many} <span>{list.length}</span>
+      </h3>
+      <QuickReply pieceId={piece.id} kind={kind} />
+      <ul className="sw-takes" {...still}>
+        {list.map((reply) => (
+          <Take
+            key={reply.id}
+            reply={reply}
+            full
+            onBoard={reply.cardId !== null && family.get(reply.cardId) !== undefined}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }

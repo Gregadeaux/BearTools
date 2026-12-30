@@ -70,7 +70,7 @@ export function Builds({ shopId, me, people, builds, flagged, on, onLoad, onBuil
           const voted = build.votes.includes(me.id);
           return (
             <li key={build.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-1.5" data-build={build.id}>
-              <div className="relative rounded-[10px] border-2 border-(--toolbox-ink) bg-(--toolbox-card) px-2.5 py-1 text-[15px] leading-tight wrap-anywhere focus-within:z-1 hover:bg-(--toolbox-gold)/25 has-[>[data-pressed]]:bg-(--toolbox-gold) has-[>:focus-visible]:outline-3 has-[>:focus-visible]:outline-offset-2 has-[>:focus-visible]:outline-(--sw-yes)">
+              <div className="relative rounded-[10px] border-2 border-(--toolbox-ink) bg-(--toolbox-card) px-2.5 py-1 pointer-coarse:py-2.5 text-[15px] leading-tight wrap-anywhere focus-within:z-1 hover:bg-(--toolbox-gold)/25 has-[>[data-pressed]]:bg-(--toolbox-gold) has-[>:focus-visible]:outline-3 has-[>:focus-visible]:outline-offset-2 has-[>:focus-visible]:outline-(--sw-yes)">
                 {/* The name is the button, and it covers the whole card. The votes lie on top of it.
                     It must not move when pressed: that would pull the cover off the card. */}
                 <Toggle
@@ -191,8 +191,9 @@ function AboutBuild({ build, me, people, told, onDown }: AboutProps) {
 
   return (
     <Popover open={open} onOpenChange={change} dismissible={text === ""}>
+      {/* Its press area for fingers grows down only, or it would cover the build's name. */}
       <PopoverTrigger
-        className="sw-plain relative z-1 min-h-6! justify-start! px-0! text-left text-sm! text-inherit! whitespace-normal!"
+        className="sw-plain relative z-1 after:-inset-x-1! after:top-0! after:-bottom-2.5! after:h-auto! min-h-6! justify-start! px-0! text-left text-sm! text-inherit! whitespace-normal!"
         aria-label={`${others.length ? `Also voted for by ${backed}` : alone}. More about ${build.name}`}
       >
         {others.length ? `with ${backed}` : alone}

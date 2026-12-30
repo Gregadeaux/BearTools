@@ -14,8 +14,13 @@ const GAP = 9.4;
 const DEPTH = 17;
 /** Bears walk no closer to the camera than this, so their feet stay above the page's bar. */
 const FRONT = DEPTH / 2 - 3.1;
-/** People come in here, in front of the models. */
-const mayComeIn = (_x: number, z: number) => z > 1.2;
+/** The camera looks higher at two rows. */
+const FRONT_TWO_ROWS = 3.4;
+/** A phone shows a stack when your bear is at most this far to the side of it. */
+const PHONE_SIGHT = 2.2;
+/** People come in here: in front of the models, and close to one of the stacks. */
+const comeIn = (stacks: number[]) => (x: number, z: number) =>
+  z > 1.2 && stacks.some((stack) => Math.abs(x - stack) <= PHONE_SIGHT);
 const STACK_Z = -8.1;
 /** With more ideas than this, a second row hangs above the first. */
 const ONE_ROW = 7;
@@ -88,7 +93,7 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
     obstacles: [],
     spots: [],
     view: { follow: 0.3, y: 4.7, z: -3, far: 32, slimFar: 33, yaw: 0.05, pitch: 0.2 },
-    start: { x: 0, z: 4.6, spots: 0, free: mayComeIn },
+    start: { x: 0, z: 4.6, spots: 0, free: () => true },
     shade: 30,
     update,
     tick,
@@ -140,6 +145,7 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
     frameSpot.at.x = frameSpot.door.x = free.x;
 
     level.bounds.x = width / 2 - 1;
+    level.bounds.front = rows > 1 ? FRONT_TWO_ROWS : FRONT;
     level.spots = [...hung.values()].map(({ spot }) => spot).concat(frameSpot);
     level.obstacles = [...hung.values()].flatMap(({ stand, to }) => (stand ? [{ x: to.x, z: -1.7, radius: 2.1 }] : []));
     const far = rows > 1 ? 48 : Math.min(40, Math.max(32, width));
@@ -155,11 +161,13 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
       y: rows > 1 ? 8.6 : 4.7,
       far,
       slimFar: rows > 1 ? 46 : 33,
-      keep: { points: [...corners, new Vector3(0, 0, FRONT)], nearest: far, farthest: far * 1.25 },
+      keep: { points: [...corners, new Vector3(0, 0, level.bounds.front)], nearest: far, farthest: far * 1.25 },
     };
     const cameFrom = from === null ? undefined : hung.get(from);
-    const second = left + (columns > 1 ? GAP * (Math.min(columns - 1, 2) * 0.5 + 0.5) * 0.98 : 0) - 1;
-    level.start = cameFrom ? { x: cameFrom.to.x + 1.5, z: 3.2, spots: 5, free: mayComeIn } : { x: second, z: 4.6, spots: 11, free: mayComeIn };
+    const stacks = order.length ? order.slice(0, columns).map((_, n) => place(n).x) : [free.x];
+    level.start = cameFrom
+      ? { x: cameFrom.to.x + 1.5, z: 3.2, spots: 5, free: comeIn([cameFrom.to.x]) }
+      : { x: stacks[Math.min(1, stacks.length - 1)], z: 4.6, spots: 11, free: comeIn(stacks) };
   }
 
   function buildShell(width: number, rows: number) {

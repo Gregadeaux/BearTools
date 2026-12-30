@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** The open dialogs that show what went wrong themselves, the top one last. */
 const shown: ((message: string) => void)[] = [];
@@ -11,17 +11,22 @@ export function tellDialog(message: string): boolean {
   return shown.length > 0;
 }
 
-/** What went wrong, next to the button that was pressed. */
+/** What went wrong, next to the button that was pressed. Gone as soon as you change something in the form. */
 export function Trouble({ busy }: { busy?: boolean }) {
   const [problem, setProblem] = useState("");
+  const line = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     shown.push(setProblem);
+    const form = line.current?.closest("form");
+    const forget = () => setProblem("");
+    form?.addEventListener("input", forget);
     return () => {
+      form?.removeEventListener("input", forget);
       shown.splice(shown.indexOf(setProblem), 1);
     };
   }, []);
   return (
-    <p role="alert" className="sw-alert">
+    <p ref={line} role="alert" className="sw-alert">
       {!busy && problem}
     </p>
   );

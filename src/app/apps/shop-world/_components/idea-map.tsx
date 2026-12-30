@@ -11,9 +11,10 @@ import {
   cardKey, drawLines, placeBoxes, readIdea, replyKey, STAND, type Line, type Size,
 } from "./map-layout";
 import { makeMapView, type MapView } from "./map-view";
-import { QuickReply, REPLY_ORDER, sortReplies, Take, useFirstReplies } from "./replies";
+import { QuickReply, REPLY_ORDER, Take } from "./replies";
 import { useShopNow } from "./shop-context";
 import { StanceVote, VoteBar } from "./stance";
+import { useReplyList } from "./use-reply-list";
 
 /** Remembers the size of every box on the map, and draws again before the next paint when one changes. */
 function useSizes() {
@@ -85,6 +86,7 @@ export function IdeaMap({
   const frame = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const view = useRef<MapView>(null);
+  const zoom = useRef<HTMLDivElement>(null);
   const isOpened = useRef(false);
   const { sizes, measure } = useSizes();
 
@@ -106,7 +108,10 @@ export function IdeaMap({
   useEffect(() => {
     if (!isReady || isOpened.current) return;
     isOpened.current = true;
-    view.current?.open(boxes, boxes.get(cardKey(root.id))!, 0);
+    // The buttons for zooming, or the bar with everything to add, whichever is higher.
+    const bottom = frame.current!.getBoundingClientRect().bottom;
+    const covered = bottom - zoom.current!.getBoundingClientRect().top;
+    view.current?.open(boxes, [boxes.get(cardKey(root.id))!, boxes.get(STAND)!], covered + 10);
   }, [isReady, boxes, root.id]);
 
   const pickedBox = pickedKey ? boxes.get(pickedKey) : undefined;
@@ -197,7 +202,7 @@ export function IdeaMap({
           ))}
         </div>
       </section>
-      <div className="sw-zoom">
+      <div ref={zoom} className="sw-zoom">
         <Button aria-label="Zoom in" onClick={() => view.current?.zoom(1.3)}>
           +
         </Button>
@@ -215,8 +220,7 @@ const ReplyColumn = memo(function ReplyColumn({
   pieceId, kind, replies, onBoard, x, y, isReady, measure,
 }: Placed & { pieceId: number; kind: ReplyKind; replies: Reply[]; onBoard: string }) {
   const [isOpen, setOpen] = useState(false);
-  const list = sortReplies(replies);
-  const first = useFirstReplies(list, FEW);
+  const { list, first, still } = useReplyList(replies, FEW);
   const cards = onBoard.split(" ");
   return (
     <section
@@ -231,7 +235,7 @@ const ReplyColumn = memo(function ReplyColumn({
       </h3>
       <QuickReply pieceId={pieceId} kind={kind} />
       {list.length > 0 && (
-        <ul className="sw-takes">
+        <ul className="sw-takes" {...still}>
           {(isOpen ? list : first).map((reply) => (
             <Take key={reply.id} reply={reply} full onBoard={cards.includes(String(reply.cardId))} />
           ))}
