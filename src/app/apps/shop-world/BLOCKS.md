@@ -6,7 +6,7 @@ Allow about 15 minutes, most of it looking.
 
 ## What you get from a student
 
-They press "Make a block" on the bench and paste its prompt (`_components/bench/prompt.ts`) into Claude. That gives an artifact: a page where they play with the model. The block itself is between `// BLOCK START` and `// BLOCK END`. They put the artifact's link up as a card in their subsystem.
+They press "Block" on their idea, copy the prompt (`_components/bench/prompt.ts`, with the idea added at its end) and paste it into Claude. "Make a block" on the bench has the same prompt without an idea. That gives an artifact: a page where they play with the model. The block itself is between `// BLOCK START` and `// BLOCK END`. They paste the artifact's link in the same place on the idea, which puts it up as a card built on it.
 
 Get the artifact's code, or ask the student to paste the part between the marks: an artifact is private until its maker shares it. Older or handmade artifacts won't have the marks: find the code that builds the model and use this page to fit it.
 
@@ -117,7 +117,7 @@ Then `npm run verify`, and send it as a pull request that names the student and 
 
 ## 5. After it is live: connect it to its card
 
-A lead opens the student's card in Shop World, chooses "Connect to a block" in the card's menu, picks the block and saves. From then on the card shows the turning model, the shelf shows the student's name, and "Where this block came from" on the bench lists the cards that led to it.
+A lead opens the student's card in Shop World, chooses "Connect to a block" in the card's menu, picks the block and connects it. The same choice is under "Already on the shelf?" when a lead presses "Block" on the idea, and there it can be changed or taken off too. From then on the card shows the model and "Try it on the bench", the shelf shows the student's name, and "Where this block came from" on the bench lists the cards that led to it.
 
 ## Taking one away
 

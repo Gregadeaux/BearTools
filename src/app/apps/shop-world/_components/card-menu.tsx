@@ -38,7 +38,7 @@ export function CardMenu({ piece }: { piece: Piece }) {
     !piece.hidden && { name: "Use in another shop", run: () => ask({ kind: "carry", piece }) },
     !isMine && !me.isLead &&
       (flagged.has(`piece ${piece.id}`) ? TOLD : { name: "Tell a lead", run: () => ask({ kind: "flag", target, what }) }),
-    me.isLead && { name: "Connect to a block", run: () => ask({ kind: "block", piece }) },
+    me.isLead && { name: "Connect to a block", run: () => ask({ kind: "connect", piece }) },
     me.isLead && !isMine && !piece.hidden && { name: "Hide", run: () => ask({ kind: "hide", target, what }) },
     me.isLead && piece.hidden && { name: "Put it back", run: () => void actions.restore(target) },
   ].filter((item) => item !== false && item !== undefined);

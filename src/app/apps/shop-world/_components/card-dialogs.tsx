@@ -1,13 +1,8 @@
 "use client";
 
 import { Button } from "@ui-sdk/react/button";
-import { Field, FieldDescription, FieldLabel } from "@ui-sdk/react/field";
 import { DialogDescription } from "@ui-sdk/react/dialog";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@ui-sdk/react/select";
 import { useEffect, useState } from "react";
-import { BLOCKS } from "../_lib/blocks";
 import {
   LIMITS, REPLY_KINDS, type Area, type Piece, type ReplyKind, type Shop, type ShopData, type Target,
 } from "../_lib/types";
@@ -79,49 +74,6 @@ export function WhyDialog({ kind, target, what, onClose }: Why & { kind: "flag" 
         {!(isMine && kind === "hide") && (
           <TextField label="What’s wrong with it?" most={LIMITS.why} value={why} onChange={setWhy} />
         )}
-      </PadForm>
-    </Pad>
-  );
-}
-
-const NO_BLOCK = "none";
-
-export function BlockDialog({ piece, onClose }: { piece: Piece; onClose(): void }) {
-  const { actions } = useTools();
-  const [block, setBlock] = useState(piece.block ?? NO_BLOCK);
-
-  const save = async () => {
-    const saved = await actions.setBlock(piece, block === NO_BLOCK ? null : block);
-    if (saved) onClose();
-    return saved !== null;
-  };
-  const items = [
-    { value: NO_BLOCK, label: "No block" },
-    ...BLOCKS.map(({ id, name, group }) => ({ value: id as string, label: `${name} (${group})` })),
-  ];
-
-  return (
-    <Pad title="Connect to a block" size="small" keep={block !== (piece.block ?? NO_BLOCK)} onClose={onClose}>
-      <DialogDescription>
-        The card then shows this block’s 3D model, and people can snap it onto a robot on the bench.
-      </DialogDescription>
-      <PadForm button="Save" onSend={save}>
-        <Field>
-          <FieldLabel>Block</FieldLabel>
-          <Select items={items} value={block} onValueChange={(next) => next && setBlock(next)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {items.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <FieldDescription>New blocks come from a code change.</FieldDescription>
-        </Field>
       </PadForm>
     </Pad>
   );

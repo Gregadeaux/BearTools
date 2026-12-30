@@ -1,5 +1,11 @@
+/** The card someone wants a block for. */
+export type Wish = { title: string; body: string };
+
 /** What a student pastes into Claude. BLOCKS.md explains how the answer goes into the code; keep the two in step. */
-export const BLOCK_PROMPT = `Make a 3D block for our robotics team's Snap bench: a toy-like model of a robot mechanism that snaps onto a robot base.
+export const blockPrompt = (wish?: Wish) =>
+  BLOCK_PROMPT + (wish ? [wish.title, wish.body].filter(Boolean).join("\n\n") : "");
+
+const BLOCK_PROMPT = `Make a 3D block for our robotics team's Snap bench: a toy-like model of a robot mechanism that snaps onto a robot base.
 
 Make it an artifact: one web page that shows the block on a plain light blue background. I want to turn it around with a finger or the mouse, move its slider, and see the moving parts run. Load three.js for the page.
 

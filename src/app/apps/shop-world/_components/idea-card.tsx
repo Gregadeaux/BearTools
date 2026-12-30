@@ -11,6 +11,7 @@ import { Picture } from "./picture";
 import { useTools } from "./shop-context";
 import { SpinBlock } from "./spin-block";
 import { VoteBar } from "./stance";
+import { TryBlock } from "./try-block";
 import { dateWord, kindWord, many, momentWord, nameOf, peopleCount } from "../_lib/words";
 
 export const placeStyle = ({ x, y }: { x: number; y: number }) =>
@@ -105,6 +106,7 @@ export const IdeaCard = memo(function IdeaCard({
             <SiteLink url={piece.url} />
           </p>
         )}
+        {first && piece.block && <TryBlock block={piece.block} />}
         <small>
           <span title={momentWord(piece.at)}>
             {nameOf(names, piece.by).split(" ")[0]}, {kindWord(piece.kind)}, {dateWord(piece.at)}

@@ -16,7 +16,7 @@ import type { BenchScene, Verdict } from "./scene";
 import { Shelf } from "./shelf";
 import { Numbers, Origin, PickedBlock } from "./side";
 import { useSingleTaps, useTaps } from "./use-taps";
-import { keepVisit, lastVisit, type Visit } from "./visit";
+import { broughtBlock, keepVisit, lastVisit, type Visit } from "./visit";
 
 export type BenchProps = {
   shop: Shop;
@@ -41,7 +41,10 @@ function ShopBench({ shop, me, data, people, onOpenIdea, onClose, onBuild }: Ben
   const calm = useCalm();
   const [start] = useState((): Visit => {
     const robot = firstRobot(data.builds);
-    return lastVisit(shop.id) ?? { ...robot, picked: firstOn(robot.parts), apart: 0, wantsRun: null };
+    const visit = lastVisit(shop.id) ?? { ...robot, picked: firstOn(robot.parts), apart: 0, wantsRun: null };
+    const block = getBlock(broughtBlock(shop.id));
+    // The rest of the robot stays as it was left.
+    return block ? { ...visit, parts: { ...visit.parts, [block.slot]: block.id }, picked: block.slot } : visit;
   });
   const [parts, setParts] = useState<Parts>(start.parts);
   /** Every slider that was ever moved, so a block keeps its setting while it is off. */

@@ -15,4 +15,13 @@ export type Visit = {
 const visits = new Map<number, Visit>();
 
 export const lastVisit = (shopId: number) => visits.get(shopId);
-export const keepVisit = (shopId: number, visit: Visit) => void visits.set(shopId, visit);
+export function keepVisit(shopId: number, visit: Visit) {
+  visits.set(shopId, visit);
+  brought.delete(shopId);
+}
+
+/** A block someone wants to try, from its card. It waits here until the bench opens. */
+const brought = new Map<number, string>();
+
+export const bringBlock = (shopId: number, block: string) => void brought.set(shopId, block);
+export const broughtBlock = (shopId: number) => brought.get(shopId) ?? null;

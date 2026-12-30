@@ -71,6 +71,7 @@ export const IdeaDock = memo(function IdeaDock({ root, canCarry }: { root: Piece
           {name}
         </Button>
       ))}
+      <Button onClick={() => ask({ kind: "block", piece: root })}>Block</Button>
       {canCarry && (
         <Button onClick={() => ask({ kind: "carry", piece: root })}>Use in another shop</Button>
       )}

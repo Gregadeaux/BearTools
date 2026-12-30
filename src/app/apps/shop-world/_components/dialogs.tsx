@@ -1,7 +1,9 @@
 "use client";
 
+import type { Piece } from "../_lib/types";
 import { ChooseDialog, LinkDialog, NoteDialog, PictureDialog } from "./add-dialogs";
-import { AllReplies, BlockDialog, CarryDialog, EditCardDialog, WhyDialog } from "./card-dialogs";
+import { AllReplies, CarryDialog, EditCardDialog, WhyDialog } from "./card-dialogs";
+import { BlockDialog, ConnectDialog } from "./block-dialogs";
 import { DrawingPad } from "./drawing-pad";
 import { ArchiveDialog, EditAreaDialog, EditShopDialog, NewAreaDialog, NewShopDialog } from "./lead-dialogs";
 import { useShopNow, useTools, type Asked } from "./shop-context";
@@ -11,6 +13,8 @@ import { HUB } from "./spot";
 export function Dialogs({ asked, onClose }: { asked: Asked; onClose(): void }) {
   const { data } = useShopNow();
   const { actions, go } = useTools();
+  /** The card as it is now. Someone can change it while the dialog is open. */
+  const newest = (piece: Piece) => data.pieces.find(({ id }) => id === piece.id) ?? piece;
   switch (asked.kind) {
     case "choose":
       return <ChooseDialog areaId={asked.areaId} onClose={onClose} />;
@@ -27,7 +31,9 @@ export function Dialogs({ asked, onClose }: { asked: Asked; onClose(): void }) {
     case "edit-card":
       return <EditCardDialog piece={asked.piece} onClose={onClose} />;
     case "block":
-      return <BlockDialog piece={asked.piece} onClose={onClose} />;
+      return <BlockDialog piece={newest(asked.piece)} onClose={onClose} />;
+    case "connect":
+      return <ConnectDialog piece={newest(asked.piece)} onClose={onClose} />;
     case "flag":
     case "hide":
       return <WhyDialog kind={asked.kind} target={asked.target} what={asked.what} onClose={onClose} />;

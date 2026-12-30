@@ -25,8 +25,9 @@ export function Pad({
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  /** What the dialog is about, and not its Close button. */
+  /** What the dialog is about, and not its Close button. `data-start` marks it when it isn't the first field. */
   const firstField = () =>
+    box.current?.querySelector<HTMLElement>("[data-start]") ??
     box.current?.querySelector<HTMLElement>(FIELDS) ??
     box.current?.querySelector<HTMLElement>(":scope > :not(header) [data-slot='button']") ??
     null;

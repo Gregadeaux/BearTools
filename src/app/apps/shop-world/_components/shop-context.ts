@@ -20,6 +20,7 @@ export type Asked =
   | { kind: "carry"; piece: Piece }
   | { kind: "edit-card"; piece: Piece }
   | { kind: "block"; piece: Piece }
+  | { kind: "connect"; piece: Piece }
   | { kind: "flag" | "hide"; target: Target; what: string }
   | { kind: "all-replies"; pieceId: number }
   | { kind: "new-shop" }

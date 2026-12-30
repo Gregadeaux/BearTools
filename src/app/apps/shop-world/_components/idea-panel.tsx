@@ -10,6 +10,7 @@ import { AnyReply, Take } from "./replies";
 import { useShopNow, useTools, type Making } from "./shop-context";
 import { SpinBlock } from "./spin-block";
 import { StanceVote, VoteBar } from "./stance";
+import { TryBlock } from "./try-block";
 import { useReplyList } from "./use-reply-list";
 import { dateWord, momentWord, nameOf, stepOf } from "../_lib/words";
 
@@ -52,6 +53,7 @@ export function IdeaPanel({ piece, onClose }: { piece: Piece; onClose(): void })
           )}
         </div>
       )}
+      {piece.block && <TryBlock block={piece.block} />}
       {piece.body && <p>{piece.body}</p>}
       {piece.url && (
         <p>
@@ -82,12 +84,13 @@ export function IdeaPanel({ piece, onClose }: { piece: Piece; onClose(): void })
         </Button>
       )}
       <h3>Got something bigger?</h3>
-      <div className="sw-row sw-build">
+      <div className="sw-row sw-build *:px-2!">
         {BIGGER.map(([kind, name]) => (
           <Button key={kind} onClick={() => ask({ kind, areaId: piece.areaId, from: piece })}>
             {name}
           </Button>
         ))}
+        <Button onClick={() => ask({ kind: "block", piece })}>Block</Button>
       </div>
       <Chips title="Built on" pieces={piece.from.flatMap((id) => family.get(id) ?? [])} />
       <Chips title="Led to" pieces={family.kids(piece.id)} />

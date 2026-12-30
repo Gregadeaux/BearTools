@@ -25,6 +25,10 @@ export function Trouble({ busy }: { busy?: boolean }) {
       shown.splice(shown.indexOf(setProblem), 1);
     };
   }, []);
+  /** With two forms in one dialog, the answer goes to the one that asked. */
+  useEffect(() => {
+    if (busy) shown.push(...shown.splice(shown.indexOf(setProblem), 1));
+  }, [busy]);
   return (
     <p ref={line} role="alert" className="sw-alert">
       {!busy && problem}

@@ -1381,7 +1381,7 @@
   }
 
   /* The bar in the middle would be on top of them. */
-  @media (max-width: 1020px) {
+  @media (max-width: 1080px) {
     .sw-zoom {
       bottom: 84px;
     }
@@ -1410,8 +1410,11 @@
     .sw-hint:not([data-always]) {
       display: none;
     }
+    .sw-dock {
+      gap: 2px;
+    }
     .sw-dock > [data-slot] {
-      padding: 0 10px;
+      padding: 0 8px;
       font-size: 15px;
     }
     .sw-here {

@@ -75,6 +75,30 @@ export function NoteDialog({ areaId, from, onClose }: Props) {
   );
 }
 
+/** Says what it makes of the address while you type, and that it isn't one once you `tried` to send it. */
+export function LinkField({
+  tried, value, ...rest
+}: {
+  label: string;
+  placeholder?: string;
+  tried: boolean;
+  value: string;
+  onChange(value: string): void;
+}) {
+  const link = readLink(value);
+  const found = link && (link.kind === "link" ? `A page on ${link.site}` : `${KINDS[link.kind]}, on ${link.site}`);
+  return (
+    <TextField
+      inputMode="url"
+      most={LIMITS.url}
+      hint={found ?? ""}
+      problem={tried && !link ? "That doesn’t look like a web address." : ""}
+      value={value}
+      {...rest}
+    />
+  );
+}
+
 export function LinkDialog({ areaId, from, onClose }: Props) {
   const { add } = useAdd(areaId, from, onClose);
   const [address, setAddress] = useState("");
@@ -82,7 +106,6 @@ export function LinkDialog({ areaId, from, onClose }: Props) {
   const [body, setBody] = useState("");
   const [tried, setTried] = useState(false);
   const link = readLink(address);
-  const found = link && (link.kind === "link" ? `A page on ${link.site}` : `${KINDS[link.kind]}, on ${link.site}`);
 
   const save = async () => {
     setTried(true);
@@ -95,13 +118,10 @@ export function LinkDialog({ areaId, from, onClose }: Props) {
     <Pad title="Add a link" size="small" keep={address + title + body !== ""} onClose={onClose}>
       <BuildsOn from={from} />
       <PadForm button="Put it up" noValidate onSend={save}>
-        <TextField
+        <LinkField
           label="Paste a link"
-          inputMode="url"
-          most={LIMITS.url}
           placeholder="YouTube, Onshape, Claude, ChatGPT or any page"
-          hint={found ?? ""}
-          problem={tried && !link ? "That doesn’t look like a web address." : ""}
+          tried={tried}
           value={address}
           onChange={setAddress}
         />

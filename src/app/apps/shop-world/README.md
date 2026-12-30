@@ -3,10 +3,10 @@
 A 3D robot shop where the team shares ideas and builds on each other's. For everyone on team 930.
 
 - **Shop floor**: one shop per season or project, with a circle for each subsystem. You walk around as a bear and see the others who are there right now.
-- **Subsystem room**: every idea is a stack of pictures on the wall.
-- **Idea**: a flat map with all its cards, votes and replies. A card is a note, a drawing, a picture or a link. Anyone can build on any card.
+- **Subsystem room**: every idea is a stack of pictures on the wall. Bears stand where their people are looking: in the circle of the subsystem they are in, and in front of the idea they have open.
+- **Idea**: a flat map with all its cards, votes and replies. A card is a note, a drawing, a picture or a link. Anyone can build on any card. "Block" does everything for a new block without leaving the idea: a prompt for Claude with the idea already in it, and a place for the link to what Claude made.
 - **Dressing room**: dress your bear.
-- **Snap bench**: put a robot together from blocks and vote on the builds.
+- **Snap bench**: put a robot together from blocks and vote on the builds. "Try it on the bench" on a card brings its block along.
 - **Who did what** (`/apps/shop-world/activity`, leads and admins): what people flagged, and everything anyone did. Anything can be hidden and put back there. If someone floods the shop, pick their name under "Who": you can hide everything they posted in the last hour, the last day or ever, and undo that with one button. Only admins can do that to a lead.
 
 Leads still see hidden things in the shop, marked, for two weeks. After that they are only on the page "Who did what". Whoever made something that a lead hid sees that, and why, for the same two weeks.
