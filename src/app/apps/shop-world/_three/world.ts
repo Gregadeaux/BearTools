@@ -82,6 +82,8 @@ export const createWorld: CreateWorld = (host, { me, onGo, onMove, calm }) => {
   const rig = new Rig();
   /** Something is going on until then, so every frame is drawn. */
   let busyUntil = 0;
+  /** Something moved in the last frame, so there is a next one, however long this one took. */
+  let moving = false;
   const stir = () => {
     busyUntil = performance.now() + QUIET_AFTER_MS;
   };
@@ -292,14 +294,14 @@ export const createWorld: CreateWorld = (host, { me, onGo, onMove, calm }) => {
       level = buildHub(data, photos, calm, cameFrom, true);
     }
     scene.add(level.root);
-    at = arrival(level, me.id);
+    crowd.enter(place, level, level.root, data);
+    at = arrival(level, me.id, crowd.standing());
     bear.group.rotation.y = 0.3;
     mine.setShown(!level.pose);
     tip.setShown(false);
     if (level.pose) level.pose.place(bear.group);
     rig.reset(level.view);
     shadeAsFarAs(level.shade);
-    crowd.enter(place, level, level.root);
   };
 
   /** Brings the screen in line with what the page asked for last. */
@@ -333,16 +335,17 @@ export const createWorld: CreateWorld = (host, { me, onGo, onMove, calm }) => {
     stir();
     if (gallery) {
       gallery.update(data, filter);
+      crowd.refresh(data);
       rig.adjust(gallery.view);
       at = standable(gallery, at);
     } else if (shown.place === "hub") {
       const key = hubKey(data);
-      if (key === floorKey) return;
+      if (key === floorKey) return crowd.refresh(data);
       floorKey = key;
       const old = level;
       level = buildHub(data, photos, calm, null, false);
       scene.add(level.root);
-      crowd.rebuilt(level, level.root);
+      crowd.rebuilt(level, level.root, data);
       scene.remove(old.root);
       old.dispose();
       rig.adjust(level.view);
@@ -449,7 +452,8 @@ export const createWorld: CreateWorld = (host, { me, onGo, onMove, calm }) => {
     skin.updateMatrixWorld();
     const settling = level.tick(time, seconds, rig.look.x);
     const milling = crowd.tick(time, seconds, calm, walking ? null : at, tall);
-    if (walking || gliding || settling || milling) stir();
+    moving = walking || gliding || settling || milling;
+    if (moving) stir();
     const taken: Box[] = [];
     if (!level.pose) mine.pin(at.x, bear.top, at.z, rig.camera, taken);
     crowd.label(rig.camera, at, mouse, taken);
@@ -465,7 +469,7 @@ export const createWorld: CreateWorld = (host, { me, onGo, onMove, calm }) => {
     lastFrame = now;
     resize();
     // When all is quiet the models still turn, but nobody misses half of the frames. In calm mode nothing turns.
-    const pause = now < busyUntil || !last ? 0 : calm ? Infinity : QUIET_FRAME_MS;
+    const pause = moving || now < busyUntil || !last ? 0 : calm ? Infinity : QUIET_FRAME_MS;
     if (milliseconds >= pause) {
       last = now;
       renderOnce(milliseconds);

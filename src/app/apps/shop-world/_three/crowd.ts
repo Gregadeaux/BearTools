@@ -1,8 +1,9 @@
-// Everyone else's bears. The server only says where a walk starts and ends; the steps in between are worked out here.
+// Everyone else's bears: those who walk around here, and those who look at something that can be seen from here. The server only says where a walk starts and ends; the steps in between are worked out here.
 import type { Camera, Group } from "three";
 import { shortName } from "../_lib/words";
-import { WALK_SPEED, type LiveBear, type Person, type PersonId, type Place } from "../_lib/types";
+import { WALK_SPEED, type LiveBear, type Person, type PersonId, type Place, type ShopData } from "../_lib/types";
 import { makeBear, type Bear } from "./bears";
+import { gazes, type Gathering } from "./gather";
 import type { Level } from "./level";
 import { Shades } from "./shades";
 import type { Box, Tag, Tags } from "./tags";
@@ -25,6 +26,14 @@ const FINE_PIXELS = 78;
 const FINE_BEARS = 10;
 /** A fine bear stays fine until it is this much smaller, so it doesn't go back and forth. */
 const STAYS_FINE = 1.2;
+/** People who look at different things can end up next to each other. They are at least this far apart. */
+const SHOULDERS = 1.1;
+const TURN_SPEED = 7;
+/** How high a name on someone's back is. */
+const LOW_TAG = 0.35;
+
+/** Someone who looks at something from here, and which of its places is theirs. */
+type Watch = { key: string; n: number; spot: Point; from: Gathering };
 
 type Mate = {
   person: PersonId;
@@ -36,6 +45,9 @@ type Mate = {
   at: Point;
   to: Point | null;
   stuckFor: number;
+  watch: Watch | null;
+  /** It walks after its own person, who is somewhere else already. */
+  late: boolean;
   /** How far it is drawn from there: to make room for others, and to smooth out a correction. */
   shift: Point;
   shiftTo: Point;
@@ -57,7 +69,9 @@ export class Crowd {
   private arriving = true;
   private unsettled = true;
   private plain = false;
-  private meStood = false;
+  private me: Point | null = null;
+  private gaze: ((place: Place) => string | null) | null = null;
+  private watches = new Map<PersonId, Watch>();
   /** The shadows of the bears that have no real one. */
   private shades = new Shades();
   readonly shadows = this.shades.mesh;
@@ -71,26 +85,40 @@ export class Crowd {
   }
 
   /** You came into a place. Its level has been built. */
-  enter(place: Place, level: Level, parent: Group) {
+  enter(place: Place, level: Level, parent: Group, data: ShopData) {
     this.leave();
     this.place = place;
     this.level = level;
     this.parent = parent;
     this.arriving = true;
+    this.refresh(data);
+  }
+
+  /** Something about the shop changed, so ideas may hang somewhere else or be gone. */
+  refresh(data: ShopData) {
+    const { place, level } = this;
+    this.gaze = place && level?.gathering ? gazes(data, place) : null;
     this.sync();
   }
 
+  /** Where everyone stands or goes. */
+  standing(): Point[] {
+    return this.here().map(({ person, toX, toZ }) => this.watches.get(person)?.spot ?? { x: toX, z: toZ });
+  }
+
   /** The place was built again around everyone. */
-  rebuilt(level: Level, parent: Group) {
+  rebuilt(level: Level, parent: Group, data: ShopData) {
     this.level = level;
     this.parent = parent;
     for (const { bear } of this.mates.values()) parent.add(bear.group);
     this.unsettled = true;
+    this.refresh(data);
   }
 
   leave() {
     for (const mate of this.mates.values()) this.remove(mate);
-    this.place = this.level = this.parent = null;
+    this.place = this.level = this.parent = this.gaze = this.me = null;
+    this.watches.clear();
     this.shades.clear();
   }
 
@@ -101,12 +129,45 @@ export class Crowd {
   }
 
   private here(): LiveBear[] {
-    return this.bears.filter(({ person, place }) => place === this.place && person !== this.meId && this.people.has(person));
+    return this.bears.filter(
+      ({ person, place }) => (place === this.place || this.watches.has(person)) && person !== this.meId && this.people.has(person),
+    );
+  }
+
+  /** Gives everyone who looks at something here a place. Who has one keeps it, unless the thing itself moved. */
+  private seat() {
+    const { level, gaze, me } = this;
+    const before = this.watches;
+    this.watches = new Map();
+    if (!level?.gathering || !gaze) return;
+    const looking = new Map<PersonId, string>();
+    for (const { person, place } of this.bears) {
+      const key = place === this.place || person === this.meId ? null : gaze(place);
+      if (key) looking.set(person, key);
+    }
+    const taken: Point[] = [];
+    const free = (spot: Point, others: Point[]) => others.every((one) => Math.hypot(spot.x - one.x, spot.z - one.z) >= SHOULDERS);
+    const sit = (person: PersonId, key: string, from: Gathering, n: number) => {
+      const spot = from.places[n];
+      taken.push(spot);
+      this.watches.set(person, { key, n, spot, from });
+      looking.delete(person);
+    };
+    for (const [person, { key, n }] of before) {
+      const from = looking.get(person) === key ? level.gathering(key) : null;
+      if (from && n < from.places.length && free(from.places[n], taken)) sit(person, key, from, n);
+    }
+    for (const [person, key] of [...looking].sort(([a], [b]) => a - b)) {
+      const from = level.gathering(key);
+      const n = from?.places.findIndex((spot) => free(spot, me ? [...taken, me] : taken)) ?? -1;
+      if (from && n >= 0) sit(person, key, from, n);
+    }
   }
 
   private sync() {
     const { level } = this;
     if (!level) return;
+    this.seat();
     const here = new Map(this.here().map((bear) => [bear.person, bear]));
     for (const mate of this.mates.values()) {
       const news = here.get(mate.person);
@@ -117,8 +178,29 @@ export class Crowd {
         mate.bear.dress(person.look);
         mate.tag.setText(shortName(this.people, person.id));
       }
-      if (news && !level.pose && !sameWalk(news, mate.news)) this.follow(mate, news, level);
+      if (!news || level.pose) continue;
+      const watch = this.watches.get(mate.person) ?? null;
+      const was = mate.watch;
+      mate.watch = watch;
+      if (watch) {
+        if (was?.spot.x !== watch.spot.x || was.spot.z !== watch.spot.z) this.walkOn(mate, watch.spot);
+      } else if (was || (mate.late && !sameWalk(news, mate.news))) {
+        this.walkOn(mate, standable(level, { x: news.toX, z: news.toZ }));
+        mate.late = true;
+      } else if (!sameWalk(news, mate.news)) this.follow(mate, news, level);
+      mate.news = news;
     }
+  }
+
+  /** Walks from where it is drawn now, wherever its person is. */
+  private walkOn(mate: Mate, to: Point) {
+    mate.at = { x: mate.at.x + mate.shift.x, z: mate.at.z + mate.shift.z };
+    mate.to = to;
+    mate.shift = { x: 0, z: 0 };
+    mate.shiftTo = { x: 0, z: 0 };
+    mate.stuckFor = 0;
+    mate.late = false;
+    this.unsettled = true;
   }
 
   private follow(mate: Mate, news: LiveBear, level: Level) {
@@ -129,7 +211,6 @@ export class Crowd {
     if (Math.hypot(mate.shift.x, mate.shift.z) > 12) mate.shift.x = mate.shift.z = 0;
     mate.at = from;
     mate.to = standable(level, { x: news.toX, z: news.toZ });
-    mate.news = news;
     mate.stuckFor = 0;
     mate.shiftTo = { x: 0, z: 0 };
     this.unsettled = true;
@@ -146,8 +227,9 @@ export class Crowd {
       const person = this.people.get(news.person);
       if (!person) continue;
       const bear = makeBear(person.look, level.pose ? "far" : "tiny");
-      const end = standable(level, { x: news.toX, z: news.toZ });
-      const settled = this.arriving || Boolean(level.pose);
+      const watch = this.watches.get(news.person) ?? null;
+      const end = watch?.spot ?? standable(level, { x: news.toX, z: news.toZ });
+      const settled = this.arriving || watch !== null || Boolean(level.pose);
       const mate: Mate = {
         person: news.person,
         bear,
@@ -156,6 +238,8 @@ export class Crowd {
         at: settled ? end : standable(level, news),
         to: settled ? null : end,
         stuckFor: 0,
+        watch,
+        late: false,
         shift: { x: 0, z: 0 },
         shiftTo: { x: 0, z: 0 },
         size: calm || this.arriving ? 1 : 0,
@@ -163,6 +247,7 @@ export class Crowd {
         phase: (news.person * 1.7) % 6,
       };
       bear.group.rotation.y = 0.3 - ((news.person * 0.37) % 0.8);
+      if (watch) bear.group.rotation.y = towards(end, watch.from.face);
       const guest = level.pose?.guests[this.mates.size];
       if (guest) {
         mate.at = { x: guest.x, z: guest.z };
@@ -182,7 +267,17 @@ export class Crowd {
     this.unsettled = false;
     if (!level || level.pose) return;
     const taken: Point[] = me ? [me] : [];
-    const standing = [...this.mates.values()].filter(({ to, leaving }) => !to && !leaving);
+    const resting = [...this.mates.values()].filter(({ to, leaving }) => !to && !leaving);
+    for (const { watch } of this.mates.values()) if (watch) taken.push(watch.spot);
+    for (const { watch, at, shiftTo } of resting) {
+      if (!watch) continue;
+      // Steps aside a little when you stand on its place.
+      const away = me ? Math.hypot(watch.spot.x - me.x, watch.spot.z - me.z) : ELBOW_ROOM;
+      const aside = Math.max(0, SHOULDERS * 1.4 - away) * (me && watch.spot.x < me.x ? -1 : 1);
+      shiftTo.x = watch.spot.x + aside - at.x;
+      shiftTo.z = watch.spot.z - at.z;
+    }
+    const standing = resting.filter(({ watch }) => !watch);
     standing.sort((a, b) => a.person - b.person);
     const behind = standing.length > CROWDED ? BEHIND.crowd : BEHIND.few;
     const tooClose = (a: Point, b: Point) => Math.hypot(a.x - b.x, (a.z - b.z) / behind) < ELBOW_ROOM;
@@ -221,8 +316,8 @@ export class Crowd {
     const before = this.mates.size;
     this.addNew(calm);
     // You stopped somewhere: whoever stood there steps aside.
-    if (me && !this.meStood) this.unsettled = true;
-    this.meStood = me !== null;
+    if (me && !this.me) this.unsettled = true;
+    this.me = me;
     let moving = this.unsettled || this.mates.size !== before || this.refine(tall);
     const plain = this.mates.size > CROWDED;
     if (plain !== this.plain) {
@@ -261,6 +356,7 @@ export class Crowd {
         mate.at = next;
         if (left - closer < 0.1 || mate.stuckFor > 1.2) {
           mate.to = null;
+          mate.late = false;
           this.unsettled = true;
         }
       }
@@ -271,7 +367,14 @@ export class Crowd {
       const shuffling = shift > 0.15;
       if (walking || shift > 0.01 || size !== mate.size) moving = true;
       bear.group.position.set(mate.at.x + mate.shift.x, 0, mate.at.z + mate.shift.z);
-      bear.step(time + mate.phase, (walking || shuffling) && !calm);
+      const watching = mate.watch !== null && !mate.to;
+      if (watching && mate.watch) {
+        const angle = towards(bear.group.position, mate.watch.from.face);
+        if (Math.abs(Math.sin((angle - bear.group.rotation.y) / 2)) > 0.01) moving = true;
+        turnTo(bear.group, angle, calm ? 1 : seconds * TURN_SPEED);
+      }
+      // In calm mode the time stands still at zero, where nobody tilts or leans.
+      bear.step(calm && watching ? 0 : time + mate.phase, (walking || shuffling) && !calm, watching ? mate.watch?.from.up : undefined);
       if (bear.detail === "tiny") this.shades.add(bear.group.position.x, bear.group.position.z, shown);
     }
     return moving;
@@ -283,9 +386,11 @@ export class Crowd {
     const mates = [...this.mates.values()].sort((a, b) => away(a) - away(b));
     mates.forEach((mate, i) => {
       const { x, z } = mate.bear.group.position;
-      const under = mouse && Math.hypot(mate.tag.at.x - mouse.x, mate.tag.at.y + 40 - mouse.z) < 40;
+      const low = mate.watch !== null && mate.watch.from.lowTags && !mate.to;
+      const under = mouse && Math.hypot(mate.tag.at.x - mouse.x, mate.tag.at.y + (low ? -10 : 40) - mouse.z) < (low ? 25 : 40);
       mate.tag.setShown(!mate.leaving && (i < TAGS_SHOWN || Boolean(under)));
-      mate.tag.pin(x, mate.bear.top - (this.level?.pose ? 0.2 : 0), z, camera, under ? undefined : taken);
+      const y = low ? LOW_TAG : mate.bear.top - (this.level?.pose ? 0.2 : 0);
+      mate.tag.pin(x, y, z, camera, under ? undefined : taken, low);
     });
   }
 
@@ -295,6 +400,8 @@ export class Crowd {
     this.shades.dispose();
   }
 }
+
+const towards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z);
 
 /** Turns towards an angle the short way round. */
 export function turnTo(object: Group, angle: number, part: number) {

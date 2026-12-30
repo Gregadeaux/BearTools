@@ -6,6 +6,7 @@ import { standable, type Point } from "./walk";
 /** How far apart the spots are, and how many times more behind each other, so nobody is hidden. */
 const APART = 2.1;
 const BEHIND = 3;
+const CLEAR = 1.6;
 /** The floor is tried this finely. */
 const STEP = 0.5;
 
@@ -16,7 +17,10 @@ export type Start = Point & {
   free(x: number, z: number): boolean;
 };
 
-export function arrival({ start, bounds, obstacles }: Pick<Level, "start" | "bounds" | "obstacles">, person: PersonId): Point {
+/** `taken`: where others stand. */
+export function arrival(level: Pick<Level, "start" | "bounds" | "obstacles">, person: PersonId, taken: Point[]): Point {
+  const { start, bounds, obstacles } = level;
+  const clear = ({ x, z }: Point) => taken.every((one) => Math.hypot(x - one.x, (z - one.z) / BEHIND) >= CLEAR);
   const away = ({ x, z }: Point) => Math.hypot(x - start.x, z - start.z);
   const open: Point[] = [];
   for (let z = bounds.front - 0.4; z > -bounds.back; z -= STEP)
@@ -28,5 +32,7 @@ export function arrival({ start, bounds, obstacles }: Pick<Level, "start" | "bou
     if (spots.length === start.spots) break;
     if (spots.every((one) => Math.hypot(x - one.x, (z - one.z) / BEHIND) >= APART)) spots.push({ x, z });
   }
-  return spots.length ? spots[person % spots.length] : standable({ bounds, obstacles }, start);
+  // Your own spot, or the next one where nobody stands, or else anywhere near.
+  const mine = spots.map((_, i) => spots[(person + i) % spots.length]);
+  return mine.find(clear) ?? open.find(clear) ?? mine[0] ?? standable({ bounds, obstacles }, start);
 }

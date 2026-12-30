@@ -4,6 +4,7 @@ import { family as makeFamily, type Family } from "../_lib/ideas";
 import { areaTint, type Area, type Person, type Piece, type ShopData } from "../_lib/types";
 import { FILTERS } from "../_lib/filters";
 import { fuse } from "./fuse";
+import { covers, gather, type Gathering, type Worth } from "./gather";
 import { disposeTree, font, INK } from "./kit";
 import { ease, pedestal, shell, target, type Level, type Pedestal, type Spot } from "./level";
 import { PAPER, picture, type Photos } from "./pictures";
@@ -31,6 +32,14 @@ const IN_SIGHT = 34;
 /** Stacks farther away than this lose them again. */
 const OUT_OF_SIGHT = 60;
 const GLIDE_SECONDS = 0.45;
+const STAND_Z = -1.7;
+/** Closer to the wall than this, heads cover the text under the pictures. */
+const LOOK_FROM = -1.2;
+/** People stand in half circles around this point under the pictures. The first one is this wide. */
+const LOOK_AT = -5;
+const LOOK_RADIUS = 5.5;
+/** Seen from the camera, sight lines fall this much per step. */
+const SLOPE = 0.25;
 
 export type Gallery = Level & {
   /** Changes what is on the wall and leaves the rest alone. */
@@ -65,6 +74,8 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
   let shownFilter: FilterId | null = null;
   let shownShell = "";
   let room: Group | null = null;
+  /** Worked out when someone looks, until the wall changes. */
+  const gatherings = new Map<number, Gathering>();
 
   const frame = picture(4.7, 3.1, 512, (pen, w, h) => {
     pen.fillStyle = PAPER;
@@ -97,6 +108,7 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
     shade: 30,
     update,
     tick,
+    gathering,
     dispose() {
       for (const { stack } of hung.values()) stack.dispose();
       disposeTree(root);
@@ -147,7 +159,7 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
     level.bounds.x = width / 2 - 1;
     level.bounds.front = rows > 1 ? FRONT_TWO_ROWS : FRONT;
     level.spots = [...hung.values()].map(({ spot }) => spot).concat(frameSpot);
-    level.obstacles = [...hung.values()].flatMap(({ stand, to }) => (stand ? [{ x: to.x, z: -1.7, radius: 2.1 }] : []));
+    level.obstacles = [...hung.values()].flatMap(({ stand, to }) => (stand ? [{ x: to.x, z: STAND_Z, radius: 2.1 }] : []));
     const far = rows > 1 ? 48 : Math.min(40, Math.max(32, width));
     // The outer stacks have to be on screen, with a little wall next to them.
     const outer = -left + 4;
@@ -163,11 +175,35 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
       slimFar: rows > 1 ? 46 : 33,
       keep: { points: [...corners, new Vector3(0, 0, level.bounds.front)], nearest: far, farthest: far * 1.25 },
     };
+    gatherings.clear();
     const cameFrom = from === null ? undefined : hung.get(from);
     const stacks = order.length ? order.slice(0, columns).map((_, n) => place(n).x) : [free.x];
     level.start = cameFrom
       ? { x: cameFrom.to.x + 1.5, z: 3.2, spots: 5, free: comeIn([cameFrom.to.x]) }
       : { x: stacks[Math.min(1, stacks.length - 1)], z: 4.6, spots: 11, free: comeIn(stacks) };
+  }
+
+  function gathering(key: string): Gathering | null {
+    const id = Number(key.replace("idea:", ""));
+    const one = hung.get(id);
+    if (!one) return null;
+    let found = gatherings.get(id);
+    if (!found) {
+      const { to } = one;
+      const stands = level.obstacles.map(({ x, z }) => ({ x, z, half: 1.6, from: 1.2 }));
+      const worth = (x: number, z: number): Worth | null => {
+        if (Math.abs(x) > level.bounds.x || z < LOOK_FROM || z > level.bounds.front) return null;
+        if (level.obstacles.some((stand) => Math.hypot(x - stand.x, z - stand.z) < stand.radius + 0.1)) return null;
+        const aside = Math.abs(x - to.x);
+        return {
+          cost: Math.abs(Math.hypot(aside, z - LOOK_AT) - LOOK_RADIUS) + aside * 0.15 + Math.max(0, aside - GAP * 0.7) * 3,
+          tier: aside > GAP * 0.7 || stands.some((stand) => covers(x, z, stand, SLOPE, level.view.yaw)) ? 2 : aside > GAP / 2 ? 1 : 0,
+        };
+      };
+      found = { places: gather({ x: to.x, z: 1.8 }, GAP * 2, worth), face: { x: to.x, z: STACK_Z }, up: to.y > 9 ? 0.6 : 0.35, lowTags: true };
+      gatherings.set(id, found);
+    }
+    return found;
   }
 
   function buildShell(width: number, rows: number) {
@@ -224,7 +260,7 @@ export function buildGallery({ area, data, filter, photos, calm, from }: Gallery
       one.stand = null;
     }
     if (block && !one.stand) {
-      const stand = pedestal(block, to.x, -1.7, 0.58, calm);
+      const stand = pedestal(block, to.x, STAND_Z, 0.58, calm);
       if (stand) {
         root.add(stand.group);
         one.stand = { ...stand, block };

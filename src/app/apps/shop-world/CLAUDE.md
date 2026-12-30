@@ -3,6 +3,7 @@
 These add to the repository's AGENTS.md. Read README.md first.
 
 - Three levels at most: shop floor, subsystem room, idea. The idea page is flat and has every detail; the rooms are summaries.
+- People are shown where they are looking, never just gone: in a subsystem's circle on the shop floor, in front of an idea's stack in the room. Whoever stands there keeps their place when others come and go.
 - Names show on votes and replies. Everything anyone does is tied to their account and logged, so bad behavior can be found and undone.
 - Nothing is deleted, except pictures that were on no card after a day. Things are hidden or archived, and `shop_world_log` is only ever added to. A new action needs a log line in the same batch, and words for it in `activity/_words.ts`.
 - Nobody changes someone else's words or votes, not even a lead. Leads hide. A card made from a reply stays its writer's and starts without votes.

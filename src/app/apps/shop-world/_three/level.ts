@@ -3,6 +3,7 @@ import { BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, type 
 import { getBlock } from "../_lib/blocks";
 import type { Start } from "./arrive";
 import { buildBlock } from "./blocks";
+import type { Gathering } from "./gather";
 import { box, rod, share } from "./kit";
 import type { Go } from "./view";
 
@@ -56,6 +57,8 @@ export type Level = {
   /** How far from the middle of the screen things have a shadow. */
   shade: number;
   pose?: Pose;
+  /** Where people stand who look at this, named as `gazes` does. Null when it isn't here, for example because of a filter. */
+  gathering?(key: string): Gathering | null;
   /**
    * Every frame. `time` stands still for people who asked for less motion.
    * Returns whether something moved, apart from models that turn all day.

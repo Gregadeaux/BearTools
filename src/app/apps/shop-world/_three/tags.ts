@@ -6,9 +6,9 @@ export type Tag = {
   setShown(shown: boolean): void;
   /**
    * Puts it above a point in the world, inside the edges. Hides it when the point is out of sight.
-   * With `taken`, it moves up to keep clear of those tags, and hides when there is no room.
+   * With `taken`, it moves up to keep clear of those tags, and hides when there is no room. `stay`: hides without moving up.
    */
-  pin(x: number, y: number, z: number, camera: Camera, taken?: Box[]): void;
+  pin(x: number, y: number, z: number, camera: Camera, taken?: Box[], stay?: boolean): void;
   /** Where it is on the canvas. */
   readonly at: { x: number; y: number };
   remove(): void;
@@ -66,7 +66,7 @@ export class Tags {
         shown = next;
         if (!next) hide(true);
       },
-      pin: (x, y, z, camera, taken) => {
+      pin: (x, y, z, camera, taken, stay = false) => {
         spot.set(x, y, z).project(camera);
         at.x = ((spot.x + 1) / 2) * this.width;
         at.y = ((1 - spot.y) / 2) * this.height;
@@ -82,7 +82,7 @@ export class Tags {
             taken.find((one) => Math.abs(one.x - left) < one.half + wide - 8 && Math.abs(one.y - top) < LINE);
           // It may sit on top of one other tag. Any higher and it would float far above its bear.
           const other = inTheWay();
-          if (other) top = other.y - LINE;
+          if (other && !stay) top = other.y - LINE;
           if (inTheWay() || top < 30) return hide(true);
           taken.push({ x: left, y: top, half: wide });
         }

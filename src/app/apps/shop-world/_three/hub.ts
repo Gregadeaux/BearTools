@@ -7,9 +7,11 @@ import { areaTint, SHOP_WALLS, type Area, type Piece, type ShopData } from "../_
 import { many, questions } from "../_lib/words";
 import { bench, dressing, type Booth } from "./booths";
 import { fuse } from "./fuse";
+import { covers, gather, type Gathering, type Sight, type Worth } from "./gather";
 import { box, disposeTree, font, INK, mat, share } from "./kit";
 import { ease, pedestal, target, type Level, type Obstacle, type Pedestal, type Spot } from "./level";
 import { drawCard, fit, lines, picture, type Photos } from "./pictures";
+import type { Point } from "./walk";
 
 const FLOORS = ["#efe6d2", "#e9e4da"] as const;
 const WALL_Z = -13;
@@ -18,6 +20,8 @@ const ONE_ROW = 5;
 const GAP = 2;
 /** The floor goes on this far past the outer circles, which leaves room for the side rooms. */
 const ENDS = 7.5;
+/** The side rooms are turned this much towards the middle. */
+const BOOTH_TURN = 0.42;
 /** How much floor a bear and its name hide behind them. */
 const HIDES = 5;
 /** Half a bear, and a little air. */
@@ -29,6 +33,9 @@ const YAW = 0.12;
 const FARS = [36, 160];
 /** A phone shows this much floor in front of where the camera looks. */
 const PHONE_FRONT = 13;
+
+/** Nobody stands farther out than this around a circle. */
+const RIM = 6;
 
 /** How wide the text in a circle is. */
 const textWidth = (radius: number) => Math.min(8, radius * 1.75);
@@ -102,6 +109,8 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
   const pedestals: Pedestal[] = [];
   const growing: Group[] = [];
   const doorways: Screen[] = [];
+  /** What people in each circle shouldn't cover, and what they look at. */
+  const views = new Map<number, { circle: Circle; door: Sight; stand: Point | null; text: { from: number; to: number; half: number } }>();
   let alive = true;
 
   const depth = front - WALL_Z;
@@ -206,6 +215,12 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
     count.rotation.x = -Math.PI / 2;
     count.position.set(x, 0.12, z + (room.from + room.to) / 2);
     root.add(count);
+    views.set(area.id, {
+      circle: { area, x, z, radius },
+      door: { x, z: doorZ, half: doorWidth / 2, from: 1 },
+      stand: stand ? { x, z: z + 0.6 } : favorite ? { x, z: z + 0.2 } : null,
+      text: { from: z + room.from, to: z + room.to, half: Math.min(3.4, text.width / 2) },
+    });
 
     const box3 = target(radius * 2, ideas ? 4.5 : 3, radius * 1.7, x, 2.2, z);
     root.add(box3);
@@ -219,7 +234,7 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
   }
 
   const boothX = width / 2 - 3.8;
-  const booths: Booth[] = [dressing(-boothX, -8.6, 0.42), bench(boothX, -8.6, -0.42)];
+  const booths: Booth[] = [dressing(-boothX, -8.6, BOOTH_TURN), bench(boothX, -8.6, -BOOTH_TURN)];
   for (const booth of booths) {
     still.add(booth.still);
     root.add(booth.pictures);
@@ -253,6 +268,59 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
         return part > 0 && from.y * part < one.top && Math.abs(x + (from.x - x) * part - one.x) < one.half + HALF_BEAR;
       }),
     );
+  const bounds = { x: width / 2 - 1, back: -WALL_Z - 1, front: front - 1 };
+  const slope = Math.tan(pitch);
+  /** Whether a bear fits here at all. */
+  const fits = (x: number, z: number) =>
+    Math.abs(x) < bounds.x && z > -bounds.back && z < bounds.front && !hidden(x, z) &&
+    obstacles.every((one) => Math.hypot(x - one.x, z - one.z) > one.radius + 0.1);
+  const inCircle = (id: number): Gathering | null => {
+    const view = views.get(id);
+    if (!view) return null;
+    const { circle, door, stand, text } = view;
+    const middle = stand ?? { x: circle.x, z: circle.z - circle.radius * 0.3 };
+    const best = Math.min(circle.radius - 0.9, 3.7);
+    const worth = (x: number, z: number): Worth | null => {
+      const out = Math.hypot(x - circle.x, z - circle.z) - circle.radius;
+      const elsewhere = circles.some((one) => one.area.id !== id && Math.hypot(x - one.x, z - one.z) < one.radius + 0.6);
+      // Behind the doorway nobody would see them.
+      const behind = Math.abs(x - door.x) < door.half + 1.5 && z < door.z + 0.8;
+      if (out > RIM || elsewhere || behind || !fits(x, z)) return null;
+      const inTheWay =
+        covers(x, z, door, slope, YAW) ||
+        (z > text.from && z < text.to + HIDES && Math.abs(x - circle.x) < text.half + 1) ||
+        (stand !== null && (covers(x, z, { ...stand, half: 1.8, from: 0.8 }, slope, YAW) || (z < stand.z && Math.abs(x - stand.x) < 2.6)));
+      return {
+        cost: Math.abs(Math.hypot(x - middle.x, z - middle.z) - best) + Math.abs(z - middle.z - 0.4) * 0.35 + Math.max(0, out) * 2,
+        tier: inTheWay || out > 3 ? 2 : out > -0.7 ? 1 : 0,
+      };
+    };
+    return { places: gather(circle, circle.radius + RIM, worth), face: middle, up: 0, lowTags: false };
+  };
+  const atBooth = ({ spot }: Booth, turn: number): Gathering => {
+    const { x: bx, z: bz } = spot.target.position;
+    const worth = (x: number, z: number): Worth | null => {
+      if (!fits(x, z) || circles.some((one) => Math.hypot(x - one.x, z - one.z) < one.radius + 0.6)) return null;
+      const side = (x - bx) * Math.cos(turn) - (z - bz) * Math.sin(turn);
+      const ahead = (x - bx) * Math.sin(turn) + (z - bz) * Math.cos(turn);
+      if (ahead < 2.4) return null;
+      const far = Math.hypot(side, ahead);
+      return { cost: Math.abs(far - 4), tier: Math.abs(side) < 1.9 || far > 9 ? 2 : far > 6 ? 1 : 0 };
+    };
+    return { places: gather({ x: bx, z: bz }, 18, worth), face: { x: bx, z: bz }, up: 0, lowTags: false };
+  };
+  const gatherings = new Map<string, Gathering | null>();
+  const gathering = (key: string) => {
+    let found = gatherings.get(key);
+    if (found === undefined) {
+      found = key === "dressing" ? atBooth(booths[0], BOOTH_TURN)
+        : key === "bench" ? atBooth(booths[1], -BOOTH_TURN)
+        : inCircle(Number(key.replace("area:", "")));
+      gatherings.set(key, found);
+    }
+    return found;
+  };
+
   const start = {
     ...near,
     free: (x: number, z: number) =>
@@ -277,7 +345,7 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
   const bornAt = performance.now();
   return {
     root,
-    bounds: { x: width / 2 - 1, back: -WALL_Z - 1, front: front - 1 },
+    bounds,
     obstacles,
     spots,
     view: {
@@ -301,6 +369,7 @@ export function buildHub(data: ShopData, photos: Photos, calm: boolean, from: nu
       },
     },
     start,
+    gathering,
     shade: Math.min(50, Math.max(30, width / 2 + 2)),
     tick(time) {
       for (const one of pedestals) one.tick(time);

@@ -171,8 +171,11 @@ export type Bear = {
   setSize(size: number): void;
   /** Returns whether anything changed. */
   dress(look: Look): boolean;
-  /** Moves the legs when walking and nods a little when standing. */
-  step(time: number, walking: boolean): void;
+  /**
+   * Moves the legs when walking and nods a little when standing.
+   * `up`: it looks at something that is this much higher, in radians, and tilts its head or leans over now and then.
+   */
+  step(time: number, walking: boolean, up?: number): void;
   /** A small happy jump, starting now. */
   hop(time: number): void;
   /** Leaves out the thin edge lines, for bears in a crowd. */
@@ -187,6 +190,12 @@ export type Bear = {
 
 const SIZE = 0.92;
 const HOP_SECONDS = 0.42;
+
+/** Zero most of the time, and now and then a slow swing to one side and back. */
+const now = (time: number, pace: number) => {
+  const wave = Math.sin(time * pace * 2);
+  return Math.sign(wave) * Math.max(0, Math.abs(wave) - 0.75) * 4;
+};
 
 export function makeBear(first: Look, firstDetail: Detail = "near"): Bear {
   let look = first;
@@ -271,13 +280,19 @@ export function makeBear(first: Look, firstDetail: Detail = "near"): Bear {
     group: outer,
     setSize: (size) => outer.scale.setScalar(Math.max(0.001, size)),
     dress,
-    step(time, walking) {
+    step(time, walking, up) {
       const swing = walking ? Math.sin(time * 11) * 0.3 : 0;
       bones[LEFT_LEG].position.z = swing;
       bones[RIGHT_LEG].position.z = -swing;
       bones[LEFT_ARM].position.z = 0.1 - swing * 0.7;
       bones[RIGHT_ARM].position.z = 0.1 + swing * 0.7;
-      bones[HEAD].rotation.z = walking ? 0 : Math.sin(time * 1.3) * 0.04;
+      const looking = up !== undefined && !walking;
+      // Mostly still. Then a tilt of the head, and at another moment a lean to the side.
+      const tilt = looking ? now(time, 0.31) * 0.26 : 0;
+      const lean = looking ? now(time, 0.19) * 0.11 : 0;
+      bones[HEAD].rotation.x = looking ? -up : 0;
+      bones[HEAD].rotation.z = walking ? 0 : Math.sin(time * 1.3) * 0.04 + tilt;
+      inner.rotation.z = lean;
       if (bones[SPINNER]) bones[SPINNER].rotation.y = time * spinSpeed;
       const hop = (time - hopFrom) / HOP_SECONDS;
       const jump = hop >= 0 && hop < 1 ? Math.sin(hop * Math.PI) * 0.45 : 0;
