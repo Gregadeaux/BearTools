@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@libsql/client", "libsql"],
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // src/proxy.ts makes Next keep every request body in memory, even a stranger's. The default of 10 MB each
+    // let a few dozen large requests crash the server. What is over the limit is cut off, so keep this above
+    // the largest thing an app takes in: Shop World's pictures, 3 MB.
+    proxyClientMaxBodySize: "4mb",
+  },
   turbopack: {
     rules: {
       "*.css": {
