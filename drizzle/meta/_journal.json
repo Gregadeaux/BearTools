@@ -50,6 +50,13 @@
       "when": 1798380816314,
       "tag": "0006_low_the_spike",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798587809656,
+      "tag": "0007_purple_vision",
+      "breakpoints": true
     }
   ]
 }

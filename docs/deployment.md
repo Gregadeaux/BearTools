@@ -100,13 +100,13 @@ Nobody sees anything without an approved account. People sign in with Google thr
 - `src/proxy.ts` runs before every page, file and server action, and lists the few open addresses.
 - Every server action also starts with `await requireMember()`.
 - An app that needs the person's name or role calls `getMember()` from `@/lib/auth/server`, and `isLead(member)` from `@/lib/auth/access` for what only leads and admins may do. `src/app/apps/parts/_actions.ts` is an example.
-- The Parts Library's `mcp` and `files` addresses are open in `src/proxy.ts`, because Claude has no cookie. They check its token or a signed link themselves. See the next section.
+- The Parts Library's `mcp` and `files` addresses are open in `src/proxy.ts`, because Claude has no cookie. They check its token or a signed link themselves. The same goes for Shop World's `mcp` address. See the next section.
 - In Supabase, under Authentication → URL Configuration → Redirect URLs, `https://beartools.fly.dev/auth/callback` must be listed. Without it, people land on BearParts after signing in.
 - `npm run dev` needs no sign-in. Set `AUTH_IN_DEV=1` to work on sign-in itself, and add `http://localhost:3000/auth/callback` to the redirect URLs.
 
 ## Connecting Claude
 
-A member can connect Claude to an MCP address of this site, such as `/apps/parts/mcp`, with their own account. Claude asks `/.well-known/oauth-protected-resource/...` where to sign in, Supabase's OAuth server sends the person to BearParts' `/oauth/consent`, BearParts passes them on to ours, and they choose Allow. That page only approves Claude: any app can register with Supabase under any name, so it goes by the address the answer is sent to.
+A member can connect Claude to an MCP address of this site, such as `/apps/parts/mcp` or `/apps/shop-world/mcp`, with their own account. Claude asks `/.well-known/oauth-protected-resource/...` where to sign in, Supabase's OAuth server sends the person to BearParts' `/oauth/consent`, BearParts passes them on to ours, and they choose Allow. That page only approves Claude: any app can register with Supabase under any name, so it goes by the address the answer is sent to.
 
 Supabase gives a connected app the person's full access. BearParts' migration 0031 takes that away again: all such an app can do is ask who the person is, with `connected_member()`. So turn it on in this order:
 
@@ -115,6 +115,8 @@ Supabase gives a connected app the person's full access. BearParts' migration 00
 3. In Supabase, under Authentication → OAuth Server: enable it, set the authorization path to `/oauth/consent`, and allow dynamic client registration.
 
 Taking someone's access away on BearParts also cuts off their Claude, on its next request.
+
+One yes counts for every MCP address of this site, because the sign-in only says who the person is. So the consent page names everything Claude can read through all of them, and has to be updated with each new one.
 
 To add another MCP address, list it in `MCP_PATHS` in `src/lib/auth/connected-apps.ts`, let it through in `src/proxy.ts`, and check every request with `whoConnected()`, as `src/app/apps/parts/_lib/access.ts` does. If it needs BearParts data, open exactly those tables for reading in a BearParts migration, and say so on the consent page.
 
@@ -129,7 +131,8 @@ To add another MCP address, list it in `MCP_PATHS` in `src/lib/auth/connected-ap
 - Migrations run automatically on start. A broken migration stops the new version from starting; Fly keeps the old version running. Fix it with a new migration.
 - Rolling back a release does not undo a migration.
 - Deleting an app's `_db/schema.ts` and running `npm run db:generate` writes a migration that drops its tables, and their rows are gone from the live site for good on the next deploy.
-- Backups: Fly snapshots volumes daily (`fly volumes snapshots list <volume-id>`). For a copy you control, `fly ssh sftp get /data/beartools.db`.
+- Shop World keeps its drawings and photos as files in `/data/shop-world`, on the same volume. It stops taking pictures when less than 200 MB is free, so the database always has room. Pictures that were on no card after a day are deleted.
+- Backups: Fly snapshots volumes daily (`fly volumes snapshots list <volume-id>`). For a copy you control, `fly ssh sftp get /data/beartools.db`. It does not include Shop World's pictures.
 - Never run `fly volumes destroy` or `fly apps destroy` unless you intend to delete all data.
 
 ## Cost

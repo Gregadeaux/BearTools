@@ -55,7 +55,8 @@ With Next.js Cache Components, pages are prepared ahead of time during the build
 - Database code runs on the server only: server components, server actions (`"use server"`), route handlers.
 - Start every server action with `await requireMember();` from `@/lib/auth/server`, and check all input in it.
 - Updates and deletes always have a `where`.
-- There are no user accounts yet, so nothing private goes in the database.
+- Every approved member can use every app, so anything not everyone may see has to be checked in the app itself. `src/app/apps/shop-world/_server/data.ts` is an example.
+- People's accounts stay on BearParts. An app that needs to remember who did something stores the id from `getMember()`, and never sends that id to a browser.
 
 ## Limits to know about
 
