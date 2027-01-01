@@ -185,7 +185,7 @@ export function NestingTool({ cut, machine }: { cut: string | null; machine: Mac
           <AddFiles onFiles={addFiles} onReject={setFailures} />
           {!rows.length && !loading ? (
             <p className="text-sm text-muted-foreground">
-              Or build a <a href="https://bearparts.fly.dev/cut-list">cut list in BearParts</a> and open it here.
+              Or build a <a href="https://bearparts.fly.dev/board#cut-list">cut list in BearParts</a> and open it here.
             </p>
           ) : null}
         </Card>
