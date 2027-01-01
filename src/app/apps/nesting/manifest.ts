@@ -6,7 +6,7 @@ export default defineApp({
   description:
     "Arrange DXF and STEP parts on a sheet for the laser or CNC, using as little material as possible.",
   accent: "green",
-  status: "draft",
+  status: "live",
   usesDatabase: false,
   authors: ["BearTools maintainers"],
 });
