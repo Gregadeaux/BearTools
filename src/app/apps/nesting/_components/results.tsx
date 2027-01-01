@@ -125,7 +125,15 @@ export function Results({
             </div>
           </div>
         ) : null}
-        <SheetMap job={job} sheet={sheets[shown]} cuts={cuts[shown]} names={names} unit={unit} />
+        <SheetMap
+          // Another sheet, or another size of it, starts unzoomed.
+          key={`${shown} ${job.sheet.length} ${job.sheet.width}`}
+          job={job}
+          sheet={sheets[shown]}
+          cuts={cuts[shown]}
+          names={names}
+          unit={unit}
+        />
         {cuts[shown].shared.length ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <span aria-hidden="true" className="h-1 w-6 shrink-0 rounded-full bg-primary" />

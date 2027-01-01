@@ -3,6 +3,7 @@ import {
   flatten,
   isInside,
   loopBox,
+  loopLength,
   reverseLoop,
   signedArea,
   type Loop,
@@ -28,12 +29,58 @@ export function circleLoop(cx: number, cy: number, r: number): Loop {
   ];
 }
 
+/**
+ * Takes out lines with an end that touches nothing, like a bend line that runs
+ * across a part. Where they meet the outline, it could be followed the wrong way.
+ */
+function dropLoose(pieces: Piece[]): { kept: Piece[]; open: number } {
+  const cells = new Map<string, number[]>();
+  const cell = (v: number) => Math.round(v / JOIN);
+  pieces.forEach(({ a, b }, i) => {
+    for (const { x, y } of [a, b]) {
+      const name = `${cell(x)},${cell(y)}`;
+      cells.set(name, [...(cells.get(name) ?? []), i]);
+    }
+  });
+  const gone = new Set<number>();
+  /** The other pieces that touch this point. */
+  const touching = (p: Point, self: number) => {
+    const found = new Set<number>();
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const i of cells.get(`${cell(p.x) + dx},${cell(p.y) + dy}`) ?? []) {
+          const near = Math.min(distance(pieces[i].a, p), distance(pieces[i].b, p)) <= JOIN;
+          if (i !== self && !gone.has(i) && near) found.add(i);
+        }
+      }
+    }
+    return [...found];
+  };
+  let open = 0;
+  pieces.forEach((_, start) => {
+    // Without this one, the next along may hang loose too.
+    const next = [start];
+    for (let i = next.pop(); i !== undefined; i = next.pop()) {
+      if (gone.has(i)) continue;
+      const { a, b } = pieces[i];
+      const ends = [touching(a, i), touching(b, i)];
+      if (ends[0].length && ends[1].length) continue;
+      // Tiny pieces can sit whole within the joining distance, so they never count as loose.
+      if (distance(a, b) <= JOIN && (ends[0].length || ends[1].length)) continue;
+      if (i === start) open++;
+      gone.add(i);
+      next.push(...ends[0], ...ends[1]);
+    }
+  });
+  return { kept: pieces.filter((_, i) => !gone.has(i)), open };
+}
+
 /** Joins pieces end to end. `open` counts the chains that never close. */
 export function joinPieces(pieces: Piece[]): { loops: Loop[]; open: number } {
   // Lines drawn twice would leave a chain that can't close.
   const seen = new Set<string>();
   const key = (p: Point) => `${Math.round(p.x / JOIN)},${Math.round(p.y / JOIN)}`;
-  const left = pieces.filter(({ a, b, bulge }) => {
+  const once = pieces.filter(({ a, b, bulge }) => {
     if (distance(a, b) < 1e-6) return false;
     const ends = [key(a), key(b)];
     const flip = ends[0] > ends[1];
@@ -43,8 +90,9 @@ export function joinPieces(pieces: Piece[]): { loops: Loop[]; open: number } {
     return true;
   });
 
+  const { kept: left, open: loose } = dropLoose(once);
   const loops: Loop[] = [];
-  let open = 0;
+  let open = loose;
   const size = ({ a, b }: Piece) => distance(a, b);
   while (left.length) {
     const chain = [left.pop()!];
@@ -105,16 +153,44 @@ export function tidyLoop(loop: Loop): Loop {
   return points;
 }
 
+type Outline = { loop: Loop; area: number; polygon: Point[] };
+
+/** The middle of an outline, weighed by area. */
+function middle({ polygon }: Outline): Point {
+  const [origin] = polygon;
+  let [x, y, total] = [0, 0, 0];
+  polygon.forEach((a, i) => {
+    const b = polygon[(i + 1) % polygon.length];
+    const cross = (a.x - origin.x) * (b.y - origin.y) - (b.x - origin.x) * (a.y - origin.y);
+    x += (a.x + b.x - 2 * origin.x) * cross;
+    y += (a.y + b.y - 2 * origin.y) * cross;
+    total += cross;
+  });
+  return { x: origin.x + x / (3 * total), y: origin.y + y / (3 * total) };
+}
+
+/** Whether two outlines are the same one drawn twice. */
+function isCopy(a: Outline, b: Outline): boolean {
+  const [one, two] = [loopBox(a.loop), loopBox(b.loop)];
+  const sides = ["minX", "minY", "maxX", "maxY"] as const;
+  if (sides.some((side) => Math.abs(one[side] - two[side]) > JOIN)) return false;
+  if (Math.abs(Math.abs(a.area) - Math.abs(b.area)) > JOIN * loopLength(a.loop)) return false;
+  // Two gussets that fill a rectangle have the same box and area, but not the same middle.
+  return distance(middle(a), middle(b)) <= 2 * JOIN;
+}
+
 /**
  * Sorts loops into parts: a loop inside another is its hole, and a loop inside a
- * hole is a part again. So one drawing can hold several parts.
+ * hole is a part again. So one drawing can hold several parts. Outlines drawn twice
+ * count once: Onshape draws every hole of a flat pattern twice.
  */
 export function partsFromLoops(all: Loop[]): Shape[] {
   const loops = all
     .map(tidyLoop)
     .map((loop) => ({ loop, area: signedArea(loop), polygon: flatten(loop, 0.1) }))
     .filter(({ area, loop }) => Math.abs(area) > MIN_AREA && loop.length > 1)
-    .sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
+    .sort((a, b) => Math.abs(b.area) - Math.abs(a.area))
+    .filter((one, i, sorted) => !sorted.slice(0, i).some((other) => isCopy(one, other)));
 
   const parts = new Map<number, Shape>();
   const depths: number[] = [];

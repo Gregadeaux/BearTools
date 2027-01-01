@@ -1,11 +1,13 @@
+import { Button } from "@ui-sdk/react/button";
 import { useMemo } from "react";
 import { formatLength, type Unit } from "@/lib/printing/units";
 import type { SheetCuts } from "../_lib/cuts";
 import type { NestJob, NestSheet } from "../_lib/job";
 import { placeShape, turn, type Shape } from "../_lib/shape";
 import { labelSpot, shapePath } from "./drawing";
+import { useZoom } from "./use-zoom";
 
-/** One sheet seen from above, drawn to scale. */
+/** One sheet seen from above, drawn to scale. It can be zoomed and moved. */
 export function SheetMap({
   job,
   sheet,
@@ -27,13 +29,16 @@ export function SheetMap({
   );
   const edge = Math.max(length, width) * 0.004;
   const left = length - sheet.used;
+  const { zoom, zoomed, canZoomIn, viewBox, zoomIn, zoomOut, reset, frame } = useZoom({
+    x: -edge, y: -edge, width: length + 2 * edge, height: width + 2 * edge,
+  });
 
-  return (
+  const picture = (
     <svg
-      viewBox={`${-edge} ${-edge} ${length + 2 * edge} ${width + 2 * edge}`}
+      viewBox={viewBox}
       role="img"
       aria-label={`${sheet.placements.length} parts on a sheet of ${formatLength(length, unit)} by ${formatLength(width, unit)}. ${formatLength(sheet.used, unit)} of its length is used.`}
-      className="block max-h-[70vh] w-full"
+      className="block max-h-[70vh] w-full select-none"
     >
       <rect width={length} height={width} className="fill-muted stroke-border" strokeWidth={edge} />
       {job.margin > 0 ? (
@@ -66,7 +71,7 @@ export function SheetMap({
               strokeWidth={1.25}
               vectorEffect="non-scaling-stroke"
             />
-            {label && size > width * 0.012 ? (
+            {label && size * zoom > width * 0.012 ? (
               <text x={x} y={width - y} fontSize={size} textAnchor="middle" dominantBaseline="central" className="fill-accent font-semibold">
                 {label.number}
               </text>
@@ -110,5 +115,33 @@ export function SheetMap({
         </>
       ) : null}
     </svg>
+  );
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <p className="mr-auto text-sm text-muted-foreground">
+          {zoomed ? "Drag to move around." : "Pinch, double-click or Ctrl + scroll to zoom."}
+        </p>
+        <Button aria-label="Zoom out" disabled={!zoomed} onClick={zoomOut}>
+          −
+        </Button>
+        <Button aria-label="Zoom in" disabled={!canZoomIn} onClick={zoomIn}>
+          +
+        </Button>
+        <Button disabled={!zoomed} onClick={reset}>
+          Whole sheet
+        </Button>
+      </div>
+      <div
+        {...frame}
+        tabIndex={0}
+        role="group"
+        aria-label="Picture of the sheet. Plus and minus zoom, and the arrow keys move it."
+        className={`overflow-hidden rounded-ui ${zoomed ? "cursor-grab active:cursor-grabbing" : ""}`}
+      >
+        {picture}
+      </div>
+    </div>
   );
 }

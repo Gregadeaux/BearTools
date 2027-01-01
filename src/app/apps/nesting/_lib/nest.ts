@@ -1,7 +1,7 @@
-import { boundsOf, contains, distanceTo, mayTouch, overlap, slide, type Bounds, type Edge, type Solid } from "./exact";
+import { boundsOf, contains, distanceTo, mayTouch, overlap, slide, type Bounds, type Edge, type Shared, type Solid } from "./exact";
 import type { NestJob, NestPart, NestResult } from "./job";
 import { Grid, runsOf, type Ring, type Runs } from "./raster";
-import { distance, flatten, loopBox, placeLoop, shapeArea, type Point } from "./shape";
+import { arcOf, distance, flatten, loopBox, placeLoop, shapeArea, type Loop, type Point } from "./shape";
 
 /*
  * Arranges parts on sheets. One arrangement puts the parts down one at a time,
@@ -42,6 +42,9 @@ type Turned = {
 
 type Put = { turned: Turned; x: number; y: number };
 
+/** A hole in a part on the sheet that another part may fit in. */
+type Pocket = { solid: Solid; area: number; /** The turned parts that don't fit any more. */ full: Set<number> };
+
 type Sheet = {
   grid: Grid;
   puts: Put[];
@@ -49,10 +52,14 @@ type Sheet = {
   /** For each of `puts`, its outline and straight edges on the sheet. */
   outlines: Solid[];
   edges: Edge[][];
+  /** Smallest first. */
+  pockets: Pocket[];
   /** Where to go on looking for each turned part. Everything before it is known to be full. */
   hints: Map<number, { line: number; cell: number } | null>;
   used: number;
   shared: number;
+  /** The area of the parts that lie in pockets. */
+  pocketed: number;
 };
 
 /**
@@ -62,6 +69,8 @@ type Sheet = {
  * brackets and triangles hook into each other.
  */
 type Plan = { order: number[]; plain: boolean; pack: number; low: number; share: number };
+
+type Spot = Put & { shared: number; pocketed?: boolean };
 
 type Outcome = { sheets: Sheet[]; cost: number };
 
@@ -117,6 +126,12 @@ function deepPoints(ring: Ring, width: number, height: number, depth: number): P
   return chosen;
 }
 
+/** The radius of one segment of a loop, or 0 if it is straight. */
+function cornerAt(loop: Loop, index: number): number {
+  const a = loop[(index + loop.length) % loop.length];
+  return a.bulge ? arcOf(a, loop[(index + 1 + loop.length) % loop.length], a.bulge).r : 0;
+}
+
 function anglesFor(part: NestPart, turning: NestJob["turning"]): { angle: number; plain: boolean }[] {
   if (turning === "half") return [0, 180].map((angle) => ({ angle, plain: true }));
   const quarters = [0, 90, 180, 270];
@@ -149,6 +164,8 @@ export class Nester {
   private width: number;
   private gap: number;
   private areas: number[];
+  /** The narrowest any part gets. */
+  private smallest: number;
   /** The least length the parts can take up, if they filled the sheet completely. */
   private floor = 0;
   best: Outcome | null = null;
@@ -172,6 +189,7 @@ export class Nester {
       else for (let i = 0; i < part.quantity; i++) this.items.push(index);
       return fits;
     });
+    this.smallest = Math.min(...this.turned.flat().map(({ width, height }) => Math.min(width, height)));
     const area = this.items.reduce((sum, part) => sum + this.areas[part], 0);
     this.floor = Math.max(
       area / Math.max(1, this.width),
@@ -213,6 +231,7 @@ export class Nester {
         return [{
           ax: a.x + shift.x, ay: a.y + shift.y, bx: b.x + shift.x, by: b.y + shift.y,
           ux: (b.x - a.x) / length, uy: (b.y - a.y) / length, length,
+          curve: Math.max(cornerAt(outer, i - 1), cornerAt(outer, i + 1)),
         }];
       });
       return [{
@@ -228,6 +247,7 @@ export class Nester {
 
   private newSheet(): Sheet {
     return {
+      pockets: [], pocketed: 0,
       grid: new Grid(this.length, this.width, this.cell),
       puts: [], solids: [], outlines: [], edges: [], hints: new Map(), used: 0, shared: 0,
     };
@@ -254,7 +274,7 @@ export class Nester {
   }
 
   private sharedAt(turned: Turned, sheet: Sheet, x: number, y: number) {
-    const pieces: [number, number, number, number][] = [];
+    const pieces: Shared[] = [];
     let length = 0;
     const edges = turned.edges.map((e) => ({ ...e, ax: e.ax + x, ay: e.ay + y, bx: e.bx + x, by: e.by + y }));
     sheet.outlines.forEach(({ box }, i) => {
@@ -263,7 +283,7 @@ export class Nester {
         for (const ours of edges) {
           const piece = overlap(theirs, ours);
           if (!piece) continue;
-          pieces.push(piece);
+          pieces.push([...piece, Math.max(theirs.curve ?? 0, ours.curve ?? 0)]);
           length += Math.hypot(piece[2] - piece[0], piece[3] - piece[1]);
         }
       }
@@ -272,7 +292,7 @@ export class Nester {
   }
 
   /** Whether a part can lie exactly here, touching others only along shared edges. */
-  private fits(turned: Turned, sheet: Sheet, x: number, y: number, pieces: [number, number, number, number][]) {
+  private fits(turned: Turned, sheet: Sheet, x: number, y: number, pieces: Shared[]) {
     const { gap } = this;
     const touches = (box: Bounds) =>
       box.minX - gap < x + turned.width && box.maxX + gap > x && box.minY - gap < y + turned.height && box.maxY + gap > y;
@@ -281,9 +301,39 @@ export class Nester {
     );
   }
 
+  /** A spot in the smallest pocket that has room. Material in a pocket is waste otherwise, so these go first. */
+  private pocketSpot(part: number, sheet: Sheet): Spot | null {
+    const { cell } = this;
+    for (const { solid, full } of sheet.pockets) {
+      const { minX, minY, maxX, maxY } = solid.box;
+      for (const turned of this.turned[part]) {
+        if (full.has(turned.key)) continue;
+        const firstCell = Math.ceil(minY / cell);
+        const found = sheet.grid.find(
+          turned.runs,
+          { line: Math.ceil(minX / cell), cell: firstCell },
+          Math.floor((maxX - turned.width) / cell),
+          Math.floor((maxY - turned.height) / cell),
+          firstCell,
+        );
+        const [x, y] = found ? [found.line * cell, found.cell * cell] : [0, 0];
+        // Beside a pocket with a bend in it there can be free sheet that isn't in the pocket.
+        if (!found || !contains(solid.ring, x + turned.rings[0][0], y + turned.rings[0][1])) {
+          full.add(turned.key);
+          continue;
+        }
+        const [settledX, settledY] = this.settle(turned, sheet, x, y);
+        return { turned, x: settledX, y: settledY, shared: 0, pocketed: true };
+      }
+    }
+    return null;
+  }
+
   /** The best spot on this sheet for one more of a part. */
-  private spot(part: number, sheet: Sheet, plan: Plan): (Put & { shared: number }) | null {
-    let best: (Put & { shared: number }) | null = null;
+  private spot(part: number, sheet: Sheet, plan: Plan): Spot | null {
+    const pocket = this.pocketSpot(part, sheet);
+    if (pocket) return pocket;
+    let best: Spot | null = null;
     let bestScore = Infinity;
     const { cell } = this;
     for (const turned of this.turned[part]) {
@@ -345,17 +395,25 @@ export class Nester {
     return best;
   }
 
-  private put(sheet: Sheet, { turned, x, y, shared }: Put & { shared: number }) {
+  private put(sheet: Sheet, { turned, x, y, shared, pocketed }: Spot) {
     sheet.puts.push({ turned, x, y });
     sheet.used = Math.max(sheet.used, x + turned.width);
     sheet.shared += shared;
+    if (pocketed) sheet.pocketed += this.areas[turned.part];
     sheet.grid.add(turned.rings, x, y, this.gap);
     turned.rings.forEach((ring, i) => {
       const moved = ring.map((value, k) => value + (k % 2 ? y : x));
       const solid = { ring: moved, box: boundsOf(moved) };
       sheet.solids.push(solid);
       if (i === 0) sheet.outlines.push(solid);
+      else {
+        const { minX, minY, maxX, maxY } = solid.box;
+        const area = (maxX - minX) * (maxY - minY);
+        // Screw holes are never worth a look.
+        if (Math.min(maxX - minX, maxY - minY) > this.smallest) sheet.pockets.push({ solid, area, full: new Set() });
+      }
     });
+    sheet.pockets.sort((a, b) => a.area - b.area);
     sheet.edges.push(
       turned.edges.map((e) => ({ ...e, ax: e.ax + x, ay: e.ay + y, bx: e.bx + x, by: e.by + y })),
     );
@@ -382,8 +440,11 @@ export class Nester {
     }
     const last = sheets[sheets.length - 1];
     const shared = sheets.reduce((sum, sheet) => sum + sheet.shared, 0);
-    // Material first. Between two that use the same, the one with less to cut.
-    const cost = last ? (sheets.length - 1) * this.length + last.used - shared * 0.002 : 0;
+    const pocketed = sheets.reduce((sum, sheet) => sum + sheet.pocketed, 0);
+    // Material first. Between two that use the same, the one that leaves fewer pockets empty and has less to cut.
+    const cost = last
+      ? (sheets.length - 1) * this.length + last.used - (pocketed / this.width) * 0.3 - shared * 0.01
+      : 0;
     return { sheets, cost };
   }
 
@@ -457,7 +518,10 @@ export class Nester {
 
   private isPerfect() {
     const sheets = this.best?.sheets ?? [];
-    return !this.job.shareCuts && sheets.length === 1 && sheets[0].used <= this.floor + 0.05;
+    // With pockets on the sheet, the same length can still leave more of it free.
+    return (
+      !this.job.shareCuts && sheets.length === 1 && !sheets[0].pockets.length && sheets[0].used <= this.floor + 0.05
+    );
   }
 
   result(): NestResult {

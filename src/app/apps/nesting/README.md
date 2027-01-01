@@ -10,6 +10,7 @@ Parts can also come from BearParts: build a cut list there and choose **Open in 
 ## Files
 
 - `_components/nesting-tool.tsx`: the page. Holds the parts and turns the settings into a job.
+- `_components/sheet-map.tsx`, `_components/use-zoom.ts`: the picture, and zooming it.
 - `_components/use-nesting.ts`, `_lib/worker.ts`: run the nesting outside the page, so the page stays quick.
 - `_lib/shape.ts`: the shapes everything uses: corners in millimetres, with arcs kept as arcs.
 - `_lib/dxf-read.ts`, `_lib/step-read.ts`, `_lib/outline.ts`, `_lib/curves.ts`: read files into shapes.
@@ -27,9 +28,12 @@ To try it on your computer, run BearParts too and set `BEARPARTS_URL`, `AUTH_IN_
 ## Good to know
 
 - The search tries many arrangements and keeps the best, so the same parts can come out a little differently each time. **Keep looking** gives it more time.
+- Shared edges touch. The space between parts only counts where an edge isn't shared. Rounded corners next to a shared edge may come closer than that, because they curve away from it slowly.
+- Small parts go into pockets of large ones first, and the score counts how much of the pockets is filled.
 - It fills the sheet from the left and keeps what's left over in one piece.
 - The layers in the DXF are in cutting order: `1_PARTS_IN_HOLES`, `2_HOLES`, `3_SHARED`, `4_OUTLINES`. Cut the outlines last, so a part doesn't move before its holes are done.
 - A STEP file has to be a flat plate. Its largest flat face becomes the outline. Pockets and countersinks aren't in the DXF, and the page says so.
 - A DXF without units is guessed from its size. The list has a button to switch it.
+- Anything drawn twice counts once. Onshape draws every hole of a flat pattern twice. Bend lines are left out.
 - Text, dimensions and points in a DXF are ignored.
 - Nothing adds tabs, lead-ins or clamps. Do that in the laser or CAM software.

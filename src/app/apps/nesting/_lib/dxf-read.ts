@@ -107,6 +107,9 @@ function lightCorners({ codes }: Entity): Loop {
   return corners;
 }
 
+/** Where CAD programs put the bend lines of a flat pattern, like SHEETMETAL_BEND_LINES_UP. */
+const BEND_LAYER = /(^|[^a-z])bend(s|[ _-]?lines?)?([^a-z]|$)/i;
+
 function collect(
   entities: Entity[],
   blocks: Map<string, Block>,
@@ -120,6 +123,10 @@ function collect(
     const { type } = entity;
     // 67 marks the printed sheet around a drawing, which isn't part of the model.
     if (number(entity, 67) === 1 || /^defpoints$/i.test(text(entity, 8))) continue;
+    if (BEND_LAYER.test(text(entity, 8))) {
+      out.skipped.add("the bend lines");
+      continue;
+    }
     // Drawn on a plane seen from behind: everything flat is stored mirrored.
     const m = number(entity, 230, 1) < 0 && type !== "LINE" && type !== "SPLINE" && type !== "ELLIPSE"
       ? multiply(place, MIRROR)
