@@ -48,4 +48,8 @@ export const cards: Partial<Record<string, Illustration>> = {
     category: "Build", image: "PulleyMaker", color: "lilac",
     summary: "Make 5 mm HTD belt pulleys to 3D print, sized to fit your shaft and bearings.",
   },
+  nesting: {
+    category: "Build", image: "NestingTool", color: "mint",
+    summary: "Fit DXF and STEP parts onto a sheet for the laser or CNC with the least waste.",
+  },
 };
