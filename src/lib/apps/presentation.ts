@@ -40,4 +40,8 @@ export const cards: Partial<Record<string, Illustration>> = {
     category: "Build", image: "BatteryHealth", color: "aqua",
     summary: "Log Battery Beak readings and track each battery’s health over time.",
   },
+  spacers: {
+    category: "Build", image: "SpacerMaker", color: "amber",
+    summary: "Make spacers to 3D print, one at a time or a whole bed at once.",
+  },
 };
