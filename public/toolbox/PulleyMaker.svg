@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" stroke="#212725" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Pulley Maker</title>
+  <ellipse cx="142" cy="151" rx="92" ry="8" fill="#141819" opacity=".13" stroke="none"/>
+  <path d="M66 104A76 31.9 0 0 0 218 104V113A76 31.9 0 0 1 66 113Z" fill="#7a5fc4"/>
+  <ellipse cx="142" cy="104" rx="76" ry="31.9" fill="#b9a3f0"/>
+  <path d="M78 66A64 26.9 0 0 0 206 66V104A64 26.9 0 0 1 78 104Z" fill="#5b43a3"/>
+  <path d="M204.2 82.7V107.7" stroke="#2f2068" stroke-width="1.7" stroke-linecap="butt"/>
+  <path d="M200.9 87.2V112.2" stroke="#2f2068" stroke-width="2.6" stroke-linecap="butt"/>
+  <path d="M195.7 91.4V116.4" stroke="#2f2068" stroke-width="3.4" stroke-linecap="butt"/>
+  <path d="M189.0 95.3V120.3" stroke="#2f2068" stroke-width="4.1" stroke-linecap="butt"/>
+  <path d="M180.7 98.6V123.6" stroke="#2f2068" stroke-width="4.8" stroke-linecap="butt"/>
+  <path d="M171.3 101.3V126.3" stroke="#2f2068" stroke-width="5.3" stroke-linecap="butt"/>
+  <path d="M161.0 103.3V128.3" stroke="#2f2068" stroke-width="5.7" stroke-linecap="butt"/>
+  <path d="M150.2 104.5V129.5" stroke="#2f2068" stroke-width="5.9" stroke-linecap="butt"/>
+  <path d="M139.0 104.9V129.9" stroke="#2f2068" stroke-width="6.0" stroke-linecap="butt"/>
+  <path d="M127.9 104.5V129.5" stroke="#2f2068" stroke-width="5.9" stroke-linecap="butt"/>
+  <path d="M117.3 103.3V128.3" stroke="#2f2068" stroke-width="5.7" stroke-linecap="butt"/>
+  <path d="M107.3 101.3V126.3" stroke="#2f2068" stroke-width="5.3" stroke-linecap="butt"/>
+  <path d="M98.5 98.6V123.6" stroke="#2f2068" stroke-width="4.8" stroke-linecap="butt"/>
+  <path d="M90.9 95.3V120.3" stroke="#2f2068" stroke-width="4.1" stroke-linecap="butt"/>
+  <path d="M84.9 91.4V116.4" stroke="#2f2068" stroke-width="3.4" stroke-linecap="butt"/>
+  <path d="M80.6 87.2V112.2" stroke="#2f2068" stroke-width="2.6" stroke-linecap="butt"/>
+  <path d="M78.1 82.7V107.7" stroke="#2f2068" stroke-width="1.7" stroke-linecap="butt"/>
+  <path d="M66 57A76 31.9 0 0 0 218 57V66A76 31.9 0 0 1 66 66Z" fill="#8d70d8"/>
+  <ellipse cx="142" cy="57" rx="76" ry="31.9" fill="#cdbcf7"/>
+  <path d="M110 43A32 13.4 0 0 0 174 43V55A32 13.4 0 0 1 110 55Z" fill="#a48ae6"/>
+  <ellipse cx="142" cy="43" rx="32" ry="13.4" fill="#e5dbfd"/>
+  <path d="M162.0 43.0L152.0 50.3L132.0 50.3L122.0 43.0L132.0 35.7L152.0 35.7Z" fill="#2f2068" stroke-width="2"/>
+  <path d="M113 70q4-3 7 0 2 3-6 7l8 1.500M134 71.500l-6 6.500h10M134.500 74v8M146 73.500h11M151.500 73.500v8.500" fill="none" stroke="#4a3590" stroke-width="2.600"/>
+  <path d="M84 52q8-12 27-17" stroke="#fffcf3" stroke-width="4" fill="none"/>
+  <path d="M38 34q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11ZM244 24q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z" fill="#ffcd55"/>
+  <path d="M222 66h32M222 104h32M246 69v32"/>
+  <path d="M246 67l-5 8h10ZM246 103l-5-8h10Z" fill="#ff755a"/>
+  <rect x="219" y="75" width="56" height="20" rx="8" fill="#fffcf3"/>
+  <path d="M228 82l3-2v10M243 80h-5l-.5 4.500q5-1.500 5 2.200 0 3.300-5.500 2.800M248 90v-5.5q2-3 4 0v5.5M252 84.500q2-3 4 0v5.5M260 90v-5.5q2-3 4 0v5.5M264 84.500q2-3 4 0v5.5" fill="none" stroke-width="2"/>
+</svg>

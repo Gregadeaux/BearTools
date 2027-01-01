@@ -44,4 +44,8 @@ export const cards: Partial<Record<string, Illustration>> = {
     category: "Build", image: "SpacerMaker", color: "amber",
     summary: "Make spacers to 3D print, one at a time or a whole bed at once.",
   },
+  pulleys: {
+    category: "Build", image: "PulleyMaker", color: "lilac",
+    summary: "Make 5 mm HTD belt pulleys to 3D print, sized to fit your shaft and bearings.",
+  },
 };
