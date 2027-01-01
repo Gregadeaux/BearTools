@@ -7,6 +7,7 @@ import shopWorld from "@/app/apps/shop-world/manifest";
 import bearsim from "@/app/apps/bearsim/manifest";
 import spacers from "@/app/apps/spacers/manifest";
 import pulleys from "@/app/apps/pulleys/manifest";
+import nesting from "@/app/apps/nesting/manifest";
 
 /**
  * Every mini-app, in the order the sidebar and overview show them.
@@ -21,6 +22,7 @@ export const apps: AppManifest[] = [
   bearsim,
   spacers,
   pulleys,
+  nesting,
   // new-app:insert (keep this line; the generator adds apps above it)
   {
     slug: "robots",
