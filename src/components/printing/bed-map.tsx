@@ -1,28 +1,34 @@
-import { EDGE_MARGIN, type Plate, type Row } from "../_lib/nest";
-import type { Printer } from "../_lib/printers";
-import { boreOutline } from "../_lib/spacer";
-import { spacerPath } from "./outline-path";
+import { useMemo } from "react";
+import { EDGE_MARGIN, type Plate } from "@/lib/printing/nest";
+import type { Printer } from "@/lib/printing/printers";
+import { reach, type Solid } from "@/lib/printing/solid";
+import { topView } from "./top-view";
 
 /** The print bed from above, front edge at the bottom. Numbers match the list. */
 export function BedMap({
   printer,
   plate,
-  rows,
+  solids,
 }: {
   printer: Printer;
   plate: Plate | undefined;
-  rows: Row[];
+  /** By row id, in the order of the list. Rows that can't be made have none. */
+  solids: Map<string, Solid | null>;
 }) {
   const { width, depth, sideKeepOut = 0, cornerKeepOut } = printer;
-  const shapes = new Map(
-    rows.map((row, index) => [
-      row.id,
-      {
-        d: spacerPath(row.spacer),
-        label: index + 1,
-        text: Math.min(9, boreOutline(row.spacer).inradius * 1.1),
-      },
-    ]),
+  const shapes = useMemo(
+    () =>
+      new Map(
+        [...solids].map(([id, solid], index) => [
+          id,
+          solid && {
+            ...topView(solid),
+            label: index + 1,
+            text: Math.min(9, reach(solid.rings[0].profile)),
+          },
+        ]),
+      ),
+    [solids],
   );
   const count = plate?.placements.length ?? 0;
   return (
@@ -55,12 +61,18 @@ export function BedMap({
         if (!shape) return null;
         return (
           <g key={index} transform={`translate(${x} ${depth - y})`}>
-            <path
-              d={shape.d}
-              fillRule="evenodd"
-              className="fill-accent-soft stroke-accent"
-              strokeWidth={0.5}
-            />
+            {/* y points up in the model and down in SVG. */}
+            <g transform="scale(1 -1)">
+              <path
+                d={shape.body}
+                fillRule="evenodd"
+                className="fill-accent-soft stroke-accent"
+                strokeWidth={0.5}
+              />
+              {shape.lines ? (
+                <path d={shape.lines} className="fill-none stroke-accent" strokeWidth={0.25} />
+              ) : null}
+            </g>
             <text
               textAnchor="middle"
               dominantBaseline="central"

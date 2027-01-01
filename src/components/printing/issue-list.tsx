@@ -1,4 +1,4 @@
-import type { Issue } from "../_lib/spacer";
+import type { Issue } from "@/lib/printing/part";
 
 export function IssueList({ issues }: { issues: Issue[] }) {
   return (

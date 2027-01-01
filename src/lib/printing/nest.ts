@@ -1,8 +1,8 @@
 import type { Printer } from "./printers";
-import { outerOutline, type Spacer } from "./spacer";
+import type { Solid } from "./solid";
 
 /*
- * Packs spacers onto print beds.
+ * Packs parts onto print beds.
  *
  * Biggest parts go first. Each part goes to the lowest free spot on the bed,
  * trying only spots where it touches two things (parts or bed edges), because
@@ -13,7 +13,7 @@ import { outerOutline, type Spacer } from "./spacer";
  * group is centred here too: what you see is where it lands.
  */
 
-export type Row = { id: string; spacer: Spacer; quantity: number };
+export type Job = Pick<Solid, "footprint" | "height"> & { id: string; quantity: number };
 export type Placement = { rowId: string; x: number; y: number };
 export type Plate = { placements: Placement[] };
 export type Nest = {
@@ -247,7 +247,7 @@ function fill(
   return bodies;
 }
 
-function footprint(shape: Shape) {
+function areaOf(shape: Shape) {
   return shape.hex ? 2 * SQRT3 * shape.r ** 2 : Math.PI * shape.r ** 2;
 }
 
@@ -293,7 +293,7 @@ function packPlate(groups: Group[], printer: Printer, gap: number): Body[] {
         const bodies = fill(groups, areaAt(scale), cornerAt(extra), gap, sideways);
         const moved = bodies.length ? centred(bodies, printer, cornerAt(0)) : null;
         if (!moved) continue;
-        const area = moved.reduce((sum, body) => sum + footprint(body), 0);
+        const area = moved.reduce((sum, body) => sum + areaOf(body), 0);
         if (area > bestArea + EPS) {
           best = moved;
           bestArea = area;
@@ -324,14 +324,12 @@ function packPlate(groups: Group[], printer: Printer, gap: number): Body[] {
   return best;
 }
 
-export function nest(rows: Row[], printer: Printer, gap: number): Nest {
+export function nest(jobs: Job[], printer: Printer, gap: number): Nest {
   const rejected: Nest["rejected"] = [];
   let groups: Group[] = [];
-  for (const { id, spacer, quantity } of rows) {
-    const outline = outerOutline(spacer);
-    const shape = { hex: outline.points > 0, r: outline.inradius };
+  for (const { id, footprint: shape, height, quantity } of jobs) {
     const group = { rowId: id, shape, count: quantity };
-    if (spacer.length > printer.height) {
+    if (height > printer.height) {
       rejected.push({
         rowId: id,
         reason: `Too tall for the ${printer.name} (${printer.height} mm).`,
@@ -342,7 +340,7 @@ export function nest(rows: Row[], printer: Printer, gap: number): Nest {
       groups.push(group);
     }
   }
-  groups.sort((a, b) => footprint(b.shape) - footprint(a.shape));
+  groups.sort((a, b) => areaOf(b.shape) - areaOf(a.shape));
 
   const plates: Plate[] = [];
   while (groups.length) {

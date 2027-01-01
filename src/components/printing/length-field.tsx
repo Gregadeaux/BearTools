@@ -3,7 +3,7 @@
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import { useState } from "react";
-import { lengthText, parseLength, type Unit } from "../_lib/units";
+import { lengthText, parseLength, type Unit } from "@/lib/printing/units";
 
 /**
  * A text box for a length that also takes fractions and units. Reports

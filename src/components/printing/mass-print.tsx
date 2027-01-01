@@ -10,14 +10,13 @@ import {
   SelectValue,
 } from "@ui-sdk/react/select";
 import { useDeferredValue, useMemo, useState } from "react";
-import { download } from "../_lib/download";
-import type { Format } from "../_lib/files";
-import { nest, type Row } from "../_lib/nest";
-import { findPrinter, PRINTERS } from "../_lib/printers";
-import { checkSpacer, describeSpacer, hasError } from "../_lib/spacer";
-import { GAP, save, type Saved } from "../_lib/store";
-import type { Placed } from "../_lib/stl";
-import { BearPartsDialog } from "./bearparts-dialog";
+import { download } from "@/lib/printing/download";
+import type { Format, PlacedPart } from "@/lib/printing/files";
+import { nest } from "@/lib/printing/nest";
+import { hasError, type PartKind, type Row } from "@/lib/printing/part";
+import { findPrinter, PRINTERS } from "@/lib/printing/printers";
+import { GAP, type Saved, type Store } from "@/lib/printing/store";
+import { BearPartsDialog, type BearPartsActions } from "./bearparts-dialog";
 import { BedMap } from "./bed-map";
 import { LengthField } from "./length-field";
 import { QuantityInput } from "./quantity-input";
@@ -27,18 +26,25 @@ const PRINTER_ITEMS = PRINTERS.map((printer) => ({
   label: `${printer.name} (${printer.width} × ${printer.depth} mm)`,
 }));
 
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 const count = (n: number) => `${n} ${n === 1 ? "part" : "parts"}`;
 
-export function MassPrint({
+export function MassPrint<T>({
+  kind,
+  actions,
   saved,
+  save,
   editingId,
   onEdit,
   onRemove,
 }: {
-  saved: Saved;
+  kind: PartKind<T>;
+  actions: BearPartsActions;
+  saved: Saved<T>;
+  save: Store<T>["save"];
   editingId: string | null;
-  onEdit: (row: Row) => void;
-  onRemove: (row: Row) => void;
+  onEdit: (row: Row<T>) => void;
+  onRemove: (row: Row<T>) => void;
 }) {
   const { unit, rows } = saved;
   const printer = findPrinter(saved.printerId);
@@ -53,14 +59,27 @@ export function MassPrint({
   );
   const settled = useDeferredValue(job);
   const pending = settled !== job;
+  const solids = useMemo(
+    () =>
+      new Map(
+        settled.rows.map(({ id, part }) => [
+          id,
+          hasError(kind.check(part, "mm")) ? null : kind.solid(part),
+        ]),
+      ),
+    [kind, settled],
+  );
   const result = useMemo(
     () =>
       nest(
-        settled.rows.filter((row) => !hasError(checkSpacer(row.spacer, "mm"))),
+        settled.rows.flatMap(({ id, quantity }) => {
+          const solid = solids.get(id);
+          return solid ? [{ id, quantity, footprint: solid.footprint, height: solid.height }] : [];
+        }),
         settled.printer,
         settled.gap,
       ),
-    [settled],
+    [settled, solids],
   );
 
   const shown = Math.min(plateIndex, Math.max(0, result.plates.length - 1));
@@ -70,17 +89,17 @@ export function MassPrint({
   const placements = plate?.placements ?? [];
   const plateName = `Plate ${shown + 1} of ${result.plates.length}`;
 
-  function plateParts(): Placed[] {
-    const spacers = new Map(settled.rows.map((row) => [row.id, row.spacer]));
+  function plateParts(): PlacedPart<T>[] {
+    const parts = new Map(settled.rows.map((row) => [row.id, row.part]));
     return placements.flatMap(({ rowId, x, y }) => {
-      const spacer = spacers.get(rowId);
-      return spacer ? [{ spacer, x, y }] : [];
+      const part = parts.get(rowId);
+      return part ? [{ part, x, y }] : [];
     });
   }
 
   function exportPlate(format: Format) {
-    const name = `spacers_${settled.printer.id}_plate${shown + 1}of${result.plates.length}_${placements.length}pcs`;
-    download(plateParts(), name, format);
+    const name = `${kind.many}_${settled.printer.id}_plate${shown + 1}of${result.plates.length}_${placements.length}pcs`;
+    download(kind, plateParts(), name, format);
   }
 
   /** What is on the plate, for whoever prints it. */
@@ -88,7 +107,7 @@ export function MassPrint({
     `${plateName} for the ${settled.printer.name}, already arranged. Import as one object and don't auto-arrange.`,
     ...settled.rows.flatMap((row) => {
       const copies = placements.filter((place) => place.rowId === row.id).length;
-      return copies ? [`${copies} × ${describeSpacer(row.spacer, unit)}`] : [];
+      return copies ? [`${copies} × ${kind.describe(row.part, unit)}`] : [];
     }),
   ].join("\n");
 
@@ -96,15 +115,15 @@ export function MassPrint({
     <div className="flex flex-col gap-5">
       {rows.length === 0 ? (
         <p className="rounded-ui bg-accent-soft px-4 py-3 text-sm">
-          Nothing to print yet. Set up a spacer, choose how many, and press{" "}
+          Nothing to print yet. Set up a {kind.one}, choose how many, and press{" "}
           <strong>Add to mass print</strong>.
         </p>
       ) : (
         <ol className="flex flex-col divide-y divide-border">
           {rows.map((row, index) => {
-            const text = describeSpacer(row.spacer, unit);
+            const text = kind.describe(row.part, unit);
             const problem =
-              checkSpacer(row.spacer, unit).find((issue) => issue.level === "error")?.text ??
+              kind.check(row.part, unit).find((issue) => issue.level === "error")?.text ??
               rejected.get(row.id);
             return (
               <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0">
@@ -212,7 +231,7 @@ export function MassPrint({
           ) : null}
         </div>
         <div className={pending ? "opacity-60" : undefined}>
-          <BedMap printer={settled.printer} plate={plate} rows={settled.rows} />
+          <BedMap printer={settled.printer} plate={plate} solids={solids} />
         </div>
         <p className="text-center text-xs text-muted-foreground">Front of the printer</p>
       </div>
@@ -230,9 +249,11 @@ export function MassPrint({
             Download {result.plates.length > 1 ? `plate ${shown + 1} ` : ""}STEP
           </Button>
           <BearPartsDialog
+            kind={kind}
+            actions={actions}
             disabled={!plate || pending}
             getParts={plateParts}
-            defaultName={`Spacers for ${settled.printer.name}, ${plateName.toLowerCase()} (${count(placements.length)})`}
+            defaultName={`${capital(kind.many)} for ${settled.printer.name}, ${plateName.toLowerCase()} (${count(placements.length)})`}
             defaultQuantity={1}
             quantityHint="How many times to print this whole plate."
             note={note}

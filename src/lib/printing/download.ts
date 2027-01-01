@@ -1,9 +1,14 @@
-import { buildFile, type Format } from "./files";
-import type { Placed } from "./stl";
+import { buildFile, type Format, type PlacedPart } from "./files";
+import type { PartKind } from "./part";
 
 /** Builds the file in the browser and hands it to the person. */
-export function download(parts: Placed[], name: string, format: Format) {
-  const url = URL.createObjectURL(buildFile(parts, name, format));
+export function download<T>(
+  kind: PartKind<T>,
+  parts: PlacedPart<T>[],
+  name: string,
+  format: Format,
+) {
+  const url = URL.createObjectURL(buildFile(kind, parts, name, format));
   const link = document.createElement("a");
   link.href = url;
   link.download = `${name}.${format}`;
