@@ -13,6 +13,8 @@ BearTools is a single Next.js application. Inside it live many **mini-apps** tha
 │    src/components/                   DashboardShell, AppFrame, AppIcon, Card         │
 │    src/lib/apps/                     the app list (registry) and manifest type       │
 │    src/lib/db/                       database connection and migrations              │
+│    src/lib/printing/                 3D printable parts: STL, STEP, print beds       │
+│    src/components/printing/          the pages and fields those apps share           │
 │                                                                                      │
 │  Mini-apps (independent, change often)                                               │
 │    src/app/apps/elevator/     src/app/apps/batteries/        src/app/apps/<yours>/   │

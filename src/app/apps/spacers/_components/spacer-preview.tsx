@@ -1,18 +1,14 @@
-import {
-  circumradius,
-  outerOutline,
-  thinnestWall,
-  type Spacer,
-} from "../_lib/spacer";
-import { formatLength, type Unit } from "../_lib/units";
-import { spacerPath } from "./outline-path";
+import { topView } from "@/components/printing/top-view";
+import { reach } from "@/lib/printing/solid";
+import { formatLength, type Unit } from "@/lib/printing/units";
+import { spacers, thinnestWall, type Spacer } from "../_lib/spacer";
 
 const SIZE = 240;
 
 /** The spacer from the top, with its thinnest wall marked, and from the side. */
 export function SpacerPreview({ spacer, unit, bad }: { spacer: Spacer; unit: Unit; bad: boolean }) {
-  const outer = outerOutline(spacer);
-  const radius = circumradius(outer);
+  const solid = spacers.solid(spacer);
+  const radius = Math.max(...solid.rings.map((ring) => reach(ring.profile)));
   const scale = (SIZE / 2 - 8) / radius;
   const wall = thinnestWall(spacer);
   const line = 1 / scale;
@@ -34,7 +30,7 @@ export function SpacerPreview({ spacer, unit, bad }: { spacer: Spacer; unit: Uni
           {/* y points up in the model and down in SVG. */}
           <g transform={`scale(${scale} ${-scale})`}>
             <path
-              d={spacerPath(spacer)}
+              d={topView(solid).body}
               fillRule="evenodd"
               className="fill-accent-soft stroke-accent"
               strokeWidth={1.5 * line}

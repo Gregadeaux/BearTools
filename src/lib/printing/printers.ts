@@ -46,3 +46,8 @@ export const PRINTERS: Printer[] = [
 export function findPrinter(id: string) {
   return PRINTERS.find((printer) => printer.id === id) ?? PRINTERS[3];
 }
+
+/** Whether any printer can make something this wide and tall. */
+export function fitsAnyPrinter(width: number, height: number) {
+  return PRINTERS.some((p) => height <= p.height && width <= Math.min(p.width, p.depth) - 10);
+}

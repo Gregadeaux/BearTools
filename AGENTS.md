@@ -22,6 +22,7 @@ Your training data is likely out of date for Next.js 16 and does not include ui-
 | `src/components/` | Shared pieces: `DashboardShell` (sidebar and top bar), `AppFrame`, `AppIcon`, `Card` | Only when asked |
 | `src/lib/apps/registry.ts` | The list of all apps | Only through `npm run new:app` |
 | `src/lib/db/` | The shared database connection | Only when asked |
+| `src/lib/printing/`, `src/components/printing/` | Shared by apps that make 3D printable parts (`spacers`, `pulleys`) | Only when asked |
 | `src/app/globals.css` | The theme for every app | Only when asked |
 | `drizzle/` | Generated database migrations | Never by hand; run `npm run db:generate` |
 | `docs/` | Longer explanations for people and agents | Yes, keep it true |

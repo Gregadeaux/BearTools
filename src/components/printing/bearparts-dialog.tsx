@@ -20,31 +20,38 @@ import {
   SelectValue,
 } from "@ui-sdk/react/select";
 import { useState, useTransition, type FormEvent } from "react";
-import { getSubsystems, sendToBearParts } from "../_actions";
-import type { Sent, Subsystem } from "../_lib/bearparts";
-import type { Format } from "../_lib/files";
-import type { Spacer } from "../_lib/spacer";
-import type { Placed } from "../_lib/stl";
+import type { Sent, Subsystem } from "@/lib/printing/bearparts";
+import { placeSolids, type Format, type PlacedPart } from "@/lib/printing/files";
+import type { PartKind } from "@/lib/printing/part";
+import type { Answer } from "@/lib/printing/send";
+import { Choice } from "./choice";
 import { QuantityInput } from "./quantity-input";
-import { Choice } from "./spacer-form";
 import { drawThumbnail } from "./thumbnail";
 
 /** The folder BearParts uses when no subsystem is chosen. */
 const NO_SUBSYSTEM = { value: "none", label: "None (Onshape imports folder)" };
 
 /** Each size once, and where its copies go. */
-function pack(parts: Placed[]) {
-  const spacers: Spacer[] = [];
-  const places = parts.map(({ spacer, x, y }) => {
-    if (!spacers.includes(spacer)) spacers.push(spacer);
-    return [spacers.indexOf(spacer), x, y];
+function pack<T>(parts: PlacedPart<T>[]) {
+  const sizes: T[] = [];
+  const places = parts.map(({ part, x, y }) => {
+    if (!sizes.includes(part)) sizes.push(part);
+    return [sizes.indexOf(part), x, y];
   });
-  return JSON.stringify({ spacers, places });
+  return JSON.stringify({ sizes, places });
 }
 
-type Props = {
+/** The app's own server actions, which check that the person is signed in. */
+export type BearPartsActions = {
+  getSubsystems: () => Promise<Answer<Subsystem[]>>;
+  send: (form: FormData) => Promise<Answer<Sent>>;
+};
+
+type Props<T> = {
+  kind: PartKind<T>;
+  actions: BearPartsActions;
   /** Called when sending, so a big plate isn't built on every change. */
-  getParts: () => Placed[];
+  getParts: () => PlacedPart<T>[];
   defaultName: string;
   defaultQuantity: number;
   note: string;
@@ -52,7 +59,9 @@ type Props = {
   quantityHint?: string;
 };
 
-function SendForm({
+function SendForm<T>({
+  kind,
+  actions,
   getParts,
   defaultName,
   defaultQuantity,
@@ -61,7 +70,7 @@ function SendForm({
   subsystems,
   listError,
   onSent,
-}: Props & {
+}: Props<T> & {
   subsystems: Subsystem[] | null;
   listError: string | null;
   onSent: (sent: Sent) => void;
@@ -95,10 +104,10 @@ function SendForm({
       if (queue) form.set("queue", "1");
       const folderId = subsystems?.find((one) => one.id === subsystemId)?.folderId;
       if (folderId) form.set("folderId", folderId);
-      const thumb = await drawThumbnail(parts).catch(() => null);
+      const thumb = await drawThumbnail(placeSolids(kind, parts)).catch(() => null);
       if (thumb) form.set("thumb", thumb, "thumb.png");
       try {
-        const result = await sendToBearParts(form);
+        const result = await actions.send(form);
         if (result.ok) onSent(result.value);
         else setError(result.error);
       } catch {
@@ -182,7 +191,7 @@ function SendForm({
 }
 
 /** Sends the file to the BearParts library, like its Onshape panel does. */
-export function BearPartsDialog({ disabled, ...props }: Props & { disabled: boolean }) {
+export function BearPartsDialog<T>({ disabled, ...props }: Props<T> & { disabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
   const [subsystems, setSubsystems] = useState<Subsystem[] | null>(null);
@@ -197,7 +206,7 @@ export function BearPartsDialog({ disabled, ...props }: Props & { disabled: bool
     if (subsystems) return;
     startTransition(async () => {
       try {
-        const result = await getSubsystems();
+        const result = await props.actions.getSubsystems();
         if (result.ok) setSubsystems(result.value);
         else setListError(result.error);
       } catch {
