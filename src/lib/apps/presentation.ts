@@ -52,4 +52,8 @@ export const cards: Partial<Record<string, Illustration>> = {
     category: "Build", image: "NestingTool", color: "mint",
     summary: "Fit DXF and STEP parts onto a sheet for the laser or CNC with the least waste.",
   },
+  "training-sim": {
+    category: "Build", image: "TrainingSim", color: "lime",
+    summary: "Practice swerve driving in your browser, past cones and robots that play defense.",
+  },
 };
