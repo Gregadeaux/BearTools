@@ -5,7 +5,7 @@ export default defineApp({
   name: "Training Sim",
   description: "Practice swerve driving against robots that play defense, from behind your driver station.",
   accent: "teal",
-  status: "draft",
+  status: "live",
   usesDatabase: true,
   authors: ["BearTools maintainers"],
 });
