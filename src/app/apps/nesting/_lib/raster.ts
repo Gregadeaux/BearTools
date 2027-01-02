@@ -165,19 +165,21 @@ export class Grid {
 
   /**
    * The first spot where the part fits, looking from the start of the sheet.
-   * `from` is where to start, `lastLine` and `lastCell` the furthest its corner may go.
+   * `from` is where to start, `lastLine` and `lastCell` the furthest its corner may go,
+   * and `firstCell` where to start on the lines after the first.
    */
   find(
     { line: runLine, from: runFrom, to: runTo }: Runs,
     from: { line: number; cell: number },
     lastLine: number,
     lastCell: number,
+    firstCell = 0,
   ): { line: number; cell: number } | null {
     const { cells, taken, free } = this;
     const count = runLine.length;
     let hint = 0;
     for (let line = from.line; line <= lastLine; line++) {
-      let at = line === from.line ? from.cell : 0;
+      let at = line === from.line ? from.cell : firstCell;
       search: while (at <= lastCell) {
         for (let k = 0; k < count; k++) {
           const run = hint + k < count ? hint + k : hint + k - count;

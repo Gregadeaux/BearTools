@@ -6,7 +6,13 @@ export type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
 /** A ring somewhere on the sheet. */
 export type Solid = { ring: Ring; box: Bounds };
 /** A straight edge that could be shared. The material is on its left. */
-export type Edge = { ax: number; ay: number; bx: number; by: number; ux: number; uy: number; length: number };
+export type Edge = {
+  ax: number; ay: number; bx: number; by: number; ux: number; uy: number; length: number;
+  /** The radius of the larger rounded corner it runs into, if there is one. */
+  curve?: number;
+};
+/** A shared piece as its two ends, and the radius of the largest corner around it. */
+export type Shared = [ax: number, ay: number, bx: number, by: number, curve: number];
 
 export function boundsOf(ring: Ring): Bounds {
   const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
@@ -187,11 +193,12 @@ export function overlap(a: Edge, b: Edge): [number, number, number, number] | nu
 /**
  * Whether a part may lie here next to one it can touch. They may meet along
  * shared edges and around the ends of those, but nowhere else within `gap`.
+ * Rounded corners leave a shared edge slowly, so large ones stay close for longer.
  * `inner` is the part's ring made a hair smaller, so touching isn't overlapping.
  */
 export function mayTouch(
   ring: Ring, inner: Ring, x: number, y: number,
-  other: Solid, shared: [number, number, number, number][], gap: number,
+  other: Solid, shared: Shared[], gap: number,
 ): boolean {
   // One point is enough to see whether one is inside the other, when no edges cross.
   if (contains(other.ring, inner[0] + x, inner[1] + y)) return false;
@@ -243,10 +250,15 @@ export function mayTouch(
       }
       if (close >= gap) continue;
       const allowed = shared.some(
-        ([sx, sy, ex, ey]) =>
-          Math.hypot(atX - sx, atY - sy) < 1.5 * gap ||
-          Math.hypot(atX - ex, atY - ey) < 1.5 * gap ||
-          nearest(atX, atY, sx, sy, ex, ey) < 2 * ALIGNED,
+        ([sx, sy, ex, ey, curve]) => {
+          // A corner of this radius is `gap` away from the line of the edge after this far.
+          const reach = Math.max(1.5 * gap, Math.sqrt(2 * curve * gap) + 0.5);
+          return (
+            Math.hypot(atX - sx, atY - sy) < reach ||
+            Math.hypot(atX - ex, atY - ey) < reach ||
+            nearest(atX, atY, sx, sy, ex, ey) < 2 * ALIGNED
+          );
+        },
       );
       if (!allowed) return false;
 

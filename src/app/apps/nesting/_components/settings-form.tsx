@@ -65,7 +65,17 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         {size("width", "Sheet width")}
         {machine === "laser" ? (
           <>
-            {size("laserGap", "Space between parts")}
+            <div className="min-[460px]:col-span-2">
+              <Toggle
+                label="Share cuts"
+                hint="Straight edges touch, with no space between them, and are cut once."
+                checked={settings.shareCuts}
+                onChange={(shareCuts) => saveSettings({ shareCuts })}
+              />
+            </div>
+            {settings.shareCuts
+              ? size("laserGap", "Space if not shared", "Around curves, and edges that don't line up.")
+              : size("laserGap", "Space between parts")}
             {size("laserMargin", "Space at the edges")}
             {size("kerf", "Width of the cut", "Parts come out exact if you enter it. Use 0 if your laser software already corrects for it.")}
           </>
@@ -84,14 +94,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           onChange={(turning) => saveSettings({ turning })}
         />
       </div>
-      {machine === "laser" ? (
-        <Toggle
-          label="Share cuts"
-          hint="Puts straight edges against each other and cuts them once."
-          checked={settings.shareCuts}
-          onChange={(shareCuts) => saveSettings({ shareCuts })}
-        />
-      ) : null}
       <Toggle
         label="Use the holes"
         hint="Puts small parts inside the holes of large ones."
